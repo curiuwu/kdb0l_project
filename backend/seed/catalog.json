@@ -1,0 +1,4501 @@
+{
+  "categories": [
+    {
+      "slug": "vegetables",
+      "name": "Овощи"
+    },
+    {
+      "slug": "fruit",
+      "name": "Фрукты"
+    },
+    {
+      "slug": "meat",
+      "name": "Мясо"
+    },
+    {
+      "slug": "poultry",
+      "name": "Птица"
+    },
+    {
+      "slug": "fish",
+      "name": "Рыба"
+    },
+    {
+      "slug": "dairy",
+      "name": "Молочные продукты"
+    },
+    {
+      "slug": "eggs",
+      "name": "Яйца"
+    },
+    {
+      "slug": "grains",
+      "name": "Крупы"
+    },
+    {
+      "slug": "pasta",
+      "name": "Макаронные изделия"
+    },
+    {
+      "slug": "bakery",
+      "name": "Хлебобулочные изделия"
+    },
+    {
+      "slug": "spices",
+      "name": "Специи"
+    },
+    {
+      "slug": "sauces",
+      "name": "Соусы"
+    },
+    {
+      "slug": "drinks",
+      "name": "Напитки"
+    },
+    {
+      "slug": "other",
+      "name": "Прочее"
+    }
+  ],
+  "ingredients": [
+    {
+      "slug": "potato",
+      "name": "Картофель",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "картошка"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "tomato",
+      "name": "Помидор",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "томат",
+        "томаты"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cucumber",
+      "name": "Огурец",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "огурцы"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "onion",
+      "name": "Лук репчатый",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "репчатый лук",
+        "лук"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "garlic",
+      "name": "Чеснок",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "carrot",
+      "name": "Морковь",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "bell-pepper",
+      "name": "Сладкий перец",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "болгарский перец"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "zucchini",
+      "name": "Кабачок",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "eggplant",
+      "name": "Баклажан",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "broccoli",
+      "name": "Брокколи",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cauliflower",
+      "name": "Цветная капуста",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cabbage",
+      "name": "Белокочанная капуста",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "капуста"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "beetroot",
+      "name": "Свёкла",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "свекла"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "mushrooms",
+      "name": "Шампиньоны",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "грибы"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "spinach",
+      "name": "Шпинат",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "lettuce",
+      "name": "Листья салата",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "салат"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "green-onion",
+      "name": "Зелёный лук",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "celery",
+      "name": "Сельдерей",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "apple",
+      "name": "Яблоко",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [
+        "яблоки"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "banana",
+      "name": "Банан",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [
+        "бананы"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "lemon",
+      "name": "Лимон",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "orange",
+      "name": "Апельсин",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "berries",
+      "name": "Ягоды",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [
+        "ягодная смесь"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "chicken-fillet",
+      "name": "Куриное филе",
+      "baseUnit": "g",
+      "category": "poultry",
+      "aliases": [
+        "курица",
+        "филе курицы"
+      ],
+      "allergens": [],
+      "flags": []
+    },
+    {
+      "slug": "chicken-thigh",
+      "name": "Куриное бедро",
+      "baseUnit": "g",
+      "category": "poultry",
+      "aliases": [
+        "куриные бёдра"
+      ],
+      "allergens": [],
+      "flags": []
+    },
+    {
+      "slug": "beef",
+      "name": "Говядина",
+      "baseUnit": "g",
+      "category": "meat",
+      "aliases": [],
+      "allergens": [],
+      "flags": []
+    },
+    {
+      "slug": "minced-meat",
+      "name": "Мясной фарш",
+      "baseUnit": "g",
+      "category": "meat",
+      "aliases": [
+        "фарш"
+      ],
+      "allergens": [],
+      "flags": []
+    },
+    {
+      "slug": "bacon",
+      "name": "Бекон",
+      "baseUnit": "g",
+      "category": "meat",
+      "aliases": [],
+      "allergens": [],
+      "flags": []
+    },
+    {
+      "slug": "salmon",
+      "name": "Лосось",
+      "baseUnit": "g",
+      "category": "fish",
+      "aliases": [
+        "филе лосося"
+      ],
+      "allergens": [
+        "рыба"
+      ],
+      "flags": []
+    },
+    {
+      "slug": "white-fish",
+      "name": "Белая рыба",
+      "baseUnit": "g",
+      "category": "fish",
+      "aliases": [
+        "филе белой рыбы"
+      ],
+      "allergens": [
+        "рыба"
+      ],
+      "flags": []
+    },
+    {
+      "slug": "tuna",
+      "name": "Тунец консервированный",
+      "baseUnit": "g",
+      "category": "fish",
+      "aliases": [
+        "тунец"
+      ],
+      "allergens": [
+        "рыба"
+      ],
+      "flags": []
+    },
+    {
+      "slug": "egg",
+      "name": "Яйцо",
+      "baseUnit": "pcs",
+      "category": "eggs",
+      "aliases": [
+        "яйцо куриное",
+        "яйца"
+      ],
+      "allergens": [
+        "яйца"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "milk",
+      "name": "Молоко",
+      "baseUnit": "ml",
+      "category": "dairy",
+      "aliases": [],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cream",
+      "name": "Сливки",
+      "baseUnit": "ml",
+      "category": "dairy",
+      "aliases": [],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "butter",
+      "name": "Сливочное масло",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [
+        "масло"
+      ],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "hard-cheese",
+      "name": "Твёрдый сыр",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [
+        "сыр"
+      ],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "feta",
+      "name": "Сыр фета",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cottage-cheese",
+      "name": "Творог",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "sour-cream",
+      "name": "Сметана",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "yogurt",
+      "name": "Натуральный йогурт",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [
+        "йогурт"
+      ],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "rice",
+      "name": "Рис",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian",
+        "gluten-free"
+      ]
+    },
+    {
+      "slug": "buckwheat",
+      "name": "Гречка",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [
+        "гречневая крупа"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian",
+        "gluten-free"
+      ]
+    },
+    {
+      "slug": "oats",
+      "name": "Овсяные хлопья",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [
+        "овсянка"
+      ],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "couscous",
+      "name": "Кускус",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "lentils",
+      "name": "Чечевица",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian",
+        "gluten-free"
+      ]
+    },
+    {
+      "slug": "pasta",
+      "name": "Макароны",
+      "baseUnit": "g",
+      "category": "pasta",
+      "aliases": [
+        "паста",
+        "спагетти"
+      ],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "lasagna-sheets",
+      "name": "Листы для лазаньи",
+      "baseUnit": "g",
+      "category": "pasta",
+      "aliases": [],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "flour",
+      "name": "Пшеничная мука",
+      "baseUnit": "g",
+      "category": "bakery",
+      "aliases": [
+        "мука"
+      ],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "bread",
+      "name": "Хлеб",
+      "baseUnit": "g",
+      "category": "bakery",
+      "aliases": [
+        "батон"
+      ],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "pita",
+      "name": "Лаваш",
+      "baseUnit": "g",
+      "category": "bakery",
+      "aliases": [],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "breadcrumbs",
+      "name": "Панировочные сухари",
+      "baseUnit": "g",
+      "category": "bakery",
+      "aliases": [],
+      "allergens": [
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "olive-oil",
+      "name": "Оливковое масло",
+      "baseUnit": "ml",
+      "category": "sauces",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "vegetable-oil",
+      "name": "Растительное масло",
+      "baseUnit": "ml",
+      "category": "sauces",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "tomato-paste",
+      "name": "Томатная паста",
+      "baseUnit": "g",
+      "category": "sauces",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "tomato-sauce",
+      "name": "Томатный соус",
+      "baseUnit": "g",
+      "category": "sauces",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "soy-sauce",
+      "name": "Соевый соус",
+      "baseUnit": "ml",
+      "category": "sauces",
+      "aliases": [],
+      "allergens": [
+        "соя",
+        "глютен"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "mustard",
+      "name": "Горчица",
+      "baseUnit": "g",
+      "category": "sauces",
+      "aliases": [],
+      "allergens": [
+        "горчица"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "mayonnaise",
+      "name": "Майонез",
+      "baseUnit": "g",
+      "category": "sauces",
+      "aliases": [],
+      "allergens": [
+        "яйца"
+      ],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "honey",
+      "name": "Мёд",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "flags": [
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "sugar",
+      "name": "Сахар",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "salt",
+      "name": "Соль",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "black-pepper",
+      "name": "Чёрный перец",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [
+        "перец"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "paprika",
+      "name": "Паприка",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "curry",
+      "name": "Карри",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "oregano",
+      "name": "Орегано",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "basil",
+      "name": "Базилик",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "dill",
+      "name": "Укроп",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "parsley",
+      "name": "Петрушка",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "water",
+      "name": "Вода",
+      "baseUnit": "ml",
+      "category": "drinks",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "vegetable-broth",
+      "name": "Овощной бульон",
+      "baseUnit": "ml",
+      "category": "drinks",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "chicken-broth",
+      "name": "Куриный бульон",
+      "baseUnit": "ml",
+      "category": "drinks",
+      "aliases": [],
+      "flags": []
+    },
+    {
+      "slug": "coconut-milk",
+      "name": "Кокосовое молоко",
+      "baseUnit": "ml",
+      "category": "drinks",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "beans",
+      "name": "Фасоль консервированная",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [
+        "фасоль"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "peas",
+      "name": "Зелёный горошек",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [
+        "горошек"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "corn",
+      "name": "Кукуруза консервированная",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [
+        "кукуруза"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "olives",
+      "name": "Оливки",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "walnuts",
+      "name": "Грецкие орехи",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "allergens": [
+        "орехи"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "raisins",
+      "name": "Изюм",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "baking-powder",
+      "name": "Разрыхлитель",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "cinnamon",
+      "name": "Корица",
+      "baseUnit": "g",
+      "category": "spices",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "avocado",
+      "name": "Авокадо",
+      "baseUnit": "g",
+      "category": "fruit",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "parmesan",
+      "name": "Пармезан",
+      "baseUnit": "g",
+      "category": "dairy",
+      "aliases": [
+        "пармиджано"
+      ],
+      "allergens": [
+        "молоко"
+      ],
+      "flags": []
+    },
+    {
+      "slug": "cherry-tomato",
+      "name": "Томаты черри",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [
+        "черри",
+        "помидоры черри"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "asparagus",
+      "name": "Спаржа",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "quinoa",
+      "name": "Киноа",
+      "baseUnit": "g",
+      "category": "grains",
+      "aliases": [
+        "квиноа"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "pumpkin",
+      "name": "Тыква",
+      "baseUnit": "g",
+      "category": "vegetables",
+      "aliases": [],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    },
+    {
+      "slug": "pumpkin-seeds",
+      "name": "Тыквенные семечки",
+      "baseUnit": "g",
+      "category": "other",
+      "aliases": [
+        "семена тыквы"
+      ],
+      "flags": [
+        "vegan",
+        "vegetarian"
+      ]
+    }
+  ],
+  "recipeCategories": [
+    {
+      "slug": "breakfast",
+      "name": "Завтраки"
+    },
+    {
+      "slug": "soups",
+      "name": "Супы"
+    },
+    {
+      "slug": "salads",
+      "name": "Салаты"
+    },
+    {
+      "slug": "main",
+      "name": "Основные блюда"
+    },
+    {
+      "slug": "sides",
+      "name": "Гарниры"
+    },
+    {
+      "slug": "snacks",
+      "name": "Закуски"
+    },
+    {
+      "slug": "desserts",
+      "name": "Десерты"
+    },
+    {
+      "slug": "baking",
+      "name": "Выпечка"
+    },
+    {
+      "slug": "drinks",
+      "name": "Напитки"
+    }
+  ],
+  "recipes": [
+    {
+      "slug": "cheese-omelette",
+      "title": "Омлет с сыром",
+      "shortDescription": "Нежный завтрак за четверть часа.",
+      "description": "Воздушный омлет с сырной корочкой.",
+      "cuisine": "Домашняя",
+      "category": "breakfast",
+      "cookingTimeMinutes": 15,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/hero/omelette.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "egg",
+          "quantity": 3,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 80,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 10,
+          "unit": "g",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Взбейте яйца с молоком и солью до однородности.",
+          "durationSeconds": 90
+        },
+        {
+          "number": 2,
+          "instruction": "Вылейте смесь на сковороду, посыпьте сыром и готовьте под крышкой.",
+          "durationSeconds": 480
+        }
+      ],
+      "tags": [
+        "быстро",
+        "завтрак"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "fried-eggs-tomato",
+      "title": "Яичница с помидорами",
+      "shortDescription": "Сочный завтрак с томатами.",
+      "description": "Яичница с ломтиками помидора и зеленью.",
+      "cuisine": "Домашняя",
+      "category": "breakfast",
+      "cookingTimeMinutes": 12,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-breakfast.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "egg",
+          "quantity": 4,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "dill",
+          "quantity": 5,
+          "unit": "g",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте ломтики помидора на масле.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Разбейте яйца, посолите и готовьте до желаемой плотности желтка.",
+          "durationSeconds": 300
+        }
+      ],
+      "tags": [
+        "быстро",
+        "завтрак"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "oatmeal-banana",
+      "title": "Овсяная каша с бананом",
+      "shortDescription": "Сытная каша с естественной сладостью.",
+      "description": "Овсяные хлопья на молоке с бананом.",
+      "cuisine": "Европейская",
+      "category": "breakfast",
+      "cookingTimeMinutes": 10,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-breakfast.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "oats",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 400,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "banana",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 15,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Доведите молоко до лёгкого кипения и добавьте хлопья.",
+          "durationSeconds": 60
+        },
+        {
+          "number": 2,
+          "instruction": "Варите, помешивая, затем добавьте нарезанный банан и мёд.",
+          "durationSeconds": 360
+        }
+      ],
+      "tags": [
+        "завтрак",
+        "сладкое"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "pancakes",
+      "title": "Тонкие блины",
+      "shortDescription": "Классические домашние блины.",
+      "description": "Эластичные тонкие блины для сладкой или несладкой подачи.",
+      "cuisine": "Русская",
+      "category": "breakfast",
+      "cookingTimeMinutes": 30,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-baking.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "flour",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 450,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 2,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Смешайте яйца, сахар, соль, молоко и постепенно вмешайте муку.",
+          "durationSeconds": 240
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте масло и выпекайте блины на разогретой сковороде с обеих сторон.",
+          "durationSeconds": 900
+        }
+      ],
+      "tags": [
+        "выпечка",
+        "завтрак"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "syrniki",
+      "title": "Сырники",
+      "shortDescription": "Творожные румяные лепёшки.",
+      "description": "Нежные сырники с лёгкой корочкой.",
+      "cuisine": "Русская",
+      "category": "breakfast",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-breakfast.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "cottage-cheese",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 1,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 70,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 35,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "sour-cream",
+          "quantity": 80,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Разотрите творог с яйцом и сахаром, вмешайте часть муки.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Сформируйте сырники, обваляйте в муке и обжарьте до золотистой корочки.",
+          "durationSeconds": 600
+        }
+      ],
+      "tags": [
+        "творог",
+        "завтрак"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "shakshuka",
+      "title": "Шакшука",
+      "shortDescription": "Яйца в пряном томатном соусе.",
+      "description": "Яркое блюдо с овощами и яйцами.",
+      "cuisine": "Ближневосточная",
+      "category": "breakfast",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-breakfast.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "egg",
+          "quantity": 4,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "paprika",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Потушите лук, перец и томаты с паприкой до густого соуса.",
+          "durationSeconds": 720
+        },
+        {
+          "number": 2,
+          "instruction": "Сделайте углубления, добавьте яйца и готовьте под крышкой.",
+          "durationSeconds": 420
+        }
+      ],
+      "tags": [
+        "завтрак",
+        "овощи"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "greek-salad",
+      "title": "Греческий салат",
+      "shortDescription": "Свежий салат с фетой и оливками.",
+      "description": "Хрустящие овощи с солоноватой фетой.",
+      "cuisine": "Греческая",
+      "category": "salads",
+      "cookingTimeMinutes": 15,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/hero/greek-salad.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cucumber",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "feta",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olives",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "oregano",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Крупно нарежьте овощи и выложите в миску.",
+          "durationSeconds": 240
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте фету и оливки, заправьте маслом и посыпьте орегано.",
+          "durationSeconds": 120
+        }
+      ],
+      "tags": [
+        "салат",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "cabbage-carrot-salad",
+      "title": "Салат из капусты и моркови",
+      "shortDescription": "Хрустящий повседневный салат.",
+      "description": "Свежая капуста с морковью и лимонной заправкой.",
+      "cuisine": "Домашняя",
+      "category": "salads",
+      "cookingTimeMinutes": 15,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-salad.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "cabbage",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 5,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Тонко нашинкуйте капусту, посолите и слегка помните руками.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте тёртую морковь, сок лимона, масло и сахар.",
+          "durationSeconds": 120
+        }
+      ],
+      "tags": [
+        "салат",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "tuna-salad",
+      "title": "Салат с тунцом",
+      "shortDescription": "Белковый салат с яйцом.",
+      "description": "Листья салата, тунец и свежие овощи.",
+      "cuisine": "Средиземноморская",
+      "category": "salads",
+      "cookingTimeMinutes": 18,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-salad.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "tuna",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "lettuce",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 2,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cucumber",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите яйца вкрутую и нарежьте овощи.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Смешайте листья, овощи и тунец, добавьте яйца и масло.",
+          "durationSeconds": 120
+        }
+      ],
+      "tags": [
+        "салат",
+        "рыба"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "beetroot-feta-salad",
+      "title": "Салат из свёклы с фетой",
+      "shortDescription": "Сладковатая свёкла и солёный сыр.",
+      "description": "Тёплый салат с орехами.",
+      "cuisine": "Европейская",
+      "category": "salads",
+      "cookingTimeMinutes": 20,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-salad.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "beetroot",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "feta",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "walnuts",
+          "quantity": 35,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "parsley",
+          "quantity": 10,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Нарежьте заранее отваренную свёклу кубиками.",
+          "durationSeconds": 120
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте фету, орехи, зелень и масло.",
+          "durationSeconds": 90
+        }
+      ],
+      "tags": [
+        "салат",
+        "вегетарианское"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "chicken-soup",
+      "title": "Куриный суп",
+      "shortDescription": "Лёгкий домашний суп с овощами.",
+      "description": "Прозрачный суп с курицей, картофелем и морковью.",
+      "cuisine": "Русская",
+      "category": "soups",
+      "cookingTimeMinutes": 50,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-soup.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "chicken-fillet",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "potato",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 1500,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "dill",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 7,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Варите курицу в воде 20 минут, снимая пену.",
+          "durationSeconds": 1200
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте нарезанные овощи и варите до мягкости, затем положите укроп.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "суп",
+        "курица"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "mushroom-soup",
+      "title": "Грибной суп",
+      "shortDescription": "Кремовый суп из шампиньонов.",
+      "description": "Нежный суп с ароматными грибами.",
+      "cuisine": "Европейская",
+      "category": "soups",
+      "cookingTimeMinutes": 35,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-soup.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "mushrooms",
+          "quantity": 450,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "potato",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cream",
+          "quantity": 150,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 800,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 20,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте грибы с луком на масле.",
+          "durationSeconds": 480
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте картофель и воду, сварите, затем влейте сливки и прогрейте.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "суп",
+        "грибы"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "lentil-soup",
+      "title": "Чечевичный суп",
+      "shortDescription": "Согревающий суп с чечевицей.",
+      "description": "Густой овощной суп без продуктов животного происхождения.",
+      "cuisine": "Турецкая",
+      "category": "soups",
+      "cookingTimeMinutes": 45,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-soup.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "lentils",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato-paste",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-broth",
+          "quantity": 1200,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "curry",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте лук и морковь с томатной пастой.",
+          "durationSeconds": 420
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте чечевицу, бульон и карри, варите до мягкости.",
+          "durationSeconds": 1800
+        }
+      ],
+      "tags": [
+        "суп",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "borscht",
+      "title": "Борщ с говядиной",
+      "shortDescription": "Насыщенный суп со свёклой.",
+      "description": "Домашний борщ с мясом и овощами.",
+      "cuisine": "Славянская",
+      "category": "soups",
+      "cookingTimeMinutes": 90,
+      "difficulty": "medium",
+      "servings": 6,
+      "imageUrl": "/images/recipe-soup.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "beef",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "beetroot",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cabbage",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "potato",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato-paste",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 1800,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите говядину до мягкости и нарежьте.",
+          "durationSeconds": 3000
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте картофель и капусту, затем пассерованные овощи со свёклой и пастой.",
+          "durationSeconds": 1500
+        }
+      ],
+      "tags": [
+        "суп",
+        "обед"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "minestrone",
+      "title": "Овощной минестроне",
+      "shortDescription": "Итальянский суп с фасолью и пастой.",
+      "description": "Яркий овощной суп для обеда.",
+      "cuisine": "Итальянская",
+      "category": "soups",
+      "cookingTimeMinutes": 45,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-soup.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "zucchini",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "celery",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "beans",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "pasta",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-broth",
+          "quantity": 1200,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Потушите нарезанные овощи 5 минут.",
+          "durationSeconds": 300
+        },
+        {
+          "number": 2,
+          "instruction": "Влейте бульон, добавьте фасоль и пасту, варите до готовности.",
+          "durationSeconds": 1500
+        }
+      ],
+      "tags": [
+        "суп",
+        "вегетарианское"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "tomato-pasta",
+      "title": "Паста с томатным соусом",
+      "shortDescription": "Быстрая классическая паста.",
+      "description": "Спагетти в насыщенном соусе с базиликом.",
+      "cuisine": "Итальянская",
+      "category": "main",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/hero/tomato-pasta.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "pasta",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato-sauce",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 12,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "basil",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 50,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите пасту до состояния al dente.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Прогрейте чеснок в масле, добавьте соус и соедините с пастой.",
+          "durationSeconds": 480
+        }
+      ],
+      "tags": [
+        "паста",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "chicken-pasta",
+      "title": "Паста с курицей и грибами",
+      "shortDescription": "Сливочная паста для семейного ужина.",
+      "description": "Куриное филе и шампиньоны в сливочном соусе.",
+      "cuisine": "Итальянская",
+      "category": "main",
+      "cookingTimeMinutes": 35,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "pasta",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "chicken-fillet",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "mushrooms",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cream",
+          "quantity": 250,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 60,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Отварите пасту, а курицу с луком и грибами обжарьте.",
+          "durationSeconds": 720
+        },
+        {
+          "number": 2,
+          "instruction": "Влейте сливки, добавьте сыр и соедините соус с пастой.",
+          "durationSeconds": 420
+        }
+      ],
+      "tags": [
+        "паста",
+        "курица"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "rice-vegetables",
+      "title": "Рис с овощами",
+      "shortDescription": "Рассыпчатый гарнир с яркими овощами.",
+      "description": "Рис, обжаренный с овощами и соевым соусом.",
+      "cuisine": "Азиатская",
+      "category": "main",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "rice",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "peas",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "soy-sauce",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите рис до готовности.",
+          "durationSeconds": 900
+        },
+        {
+          "number": 2,
+          "instruction": "Обжарьте овощи, добавьте рис и соевый соус, прогрейте.",
+          "durationSeconds": 420
+        }
+      ],
+      "tags": [
+        "рис",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "buckwheat-chicken",
+      "title": "Гречка с курицей",
+      "shortDescription": "Сытное блюдо в одной сковороде.",
+      "description": "Гречка с куриным филе и овощами.",
+      "cuisine": "Домашняя",
+      "category": "main",
+      "cookingTimeMinutes": 40,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "buckwheat",
+          "quantity": 280,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "chicken-fillet",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 600,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте курицу с луком и морковью.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте гречку и воду, накройте и готовьте до впитывания жидкости.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "гречка",
+        "курица"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "baked-fish",
+      "title": "Запечённая рыба с лимоном",
+      "shortDescription": "Нежная белая рыба в духовке.",
+      "description": "Филе белой рыбы с лимоном и зеленью.",
+      "cuisine": "Средиземноморская",
+      "category": "main",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "white-fish",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "parsley",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Выложите рыбу в форму, смажьте маслом и посолите.",
+          "durationSeconds": 120
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте лимон и запекайте до готовности, затем посыпьте петрушкой.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "рыба",
+        "духовка"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "vegetable-stew",
+      "title": "Овощное рагу",
+      "shortDescription": "Яркое сезонное рагу.",
+      "description": "Тушёные кабачки, баклажаны и томаты.",
+      "cuisine": "Средиземноморская",
+      "category": "main",
+      "cookingTimeMinutes": 45,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "zucchini",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "eggplant",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 25,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте лук, перец, кабачок и баклажан.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте томаты и тушите под крышкой до мягкости.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "овощи",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "chicken-curry",
+      "title": "Курица в кокосовом карри",
+      "shortDescription": "Ароматное блюдо с мягким соусом.",
+      "description": "Курица и овощи в кокосовом молоке.",
+      "cuisine": "Индийская",
+      "category": "main",
+      "cookingTimeMinutes": 35,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "chicken-fillet",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "coconut-milk",
+          "quantity": 400,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "curry",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "rice",
+          "quantity": 250,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте курицу с луком и перцем.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте карри и кокосовое молоко, тушите до готовности.",
+          "durationSeconds": 900
+        }
+      ],
+      "tags": [
+        "курица",
+        "карри"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "beef-stroganoff",
+      "title": "Бефстроганов",
+      "shortDescription": "Говядина в сметанном соусе.",
+      "description": "Тонкие ломтики говядины с луком и сметаной.",
+      "cuisine": "Русская",
+      "category": "main",
+      "cookingTimeMinutes": 45,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "beef",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sour-cream",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 25,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "black-pepper",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Быстро обжарьте тонко нарезанную говядину и переложите.",
+          "durationSeconds": 360
+        },
+        {
+          "number": 2,
+          "instruction": "Приготовьте лук с мукой и сметаной, верните мясо и потушите.",
+          "durationSeconds": 900
+        }
+      ],
+      "tags": [
+        "говядина",
+        "обед"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "meatballs-tomato",
+      "title": "Тефтели в томатном соусе",
+      "shortDescription": "Мясные шарики с домашним соусом.",
+      "description": "Нежные тефтели из фарша в томатном соусе.",
+      "cuisine": "Домашняя",
+      "category": "main",
+      "cookingTimeMinutes": 50,
+      "difficulty": "medium",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "minced-meat",
+          "quantity": 550,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "rice",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 1,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "tomato-sauce",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 250,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Смешайте фарш с отварным рисом, луком и яйцом, сформируйте шарики.",
+          "durationSeconds": 300
+        },
+        {
+          "number": 2,
+          "instruction": "Залейте тефтели соусом с водой и тушите под крышкой.",
+          "durationSeconds": 1800
+        }
+      ],
+      "tags": [
+        "фарш",
+        "домашнее"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "lasagna",
+      "title": "Лазанья с мясным соусом",
+      "shortDescription": "Слоёное блюдо для большого стола.",
+      "description": "Листы пасты с мясным и сливочным слоями.",
+      "cuisine": "Итальянская",
+      "category": "main",
+      "cookingTimeMinutes": 75,
+      "difficulty": "hard",
+      "servings": 6,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "lasagna-sheets",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "minced-meat",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato-sauce",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 500,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 150,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Приготовьте мясной соус, обжарив фарш с луком и томатным соусом.",
+          "durationSeconds": 900
+        },
+        {
+          "number": 2,
+          "instruction": "Соберите слои с соусом бешамель и сыром, запекайте до румяной корочки.",
+          "durationSeconds": 2700
+        }
+      ],
+      "tags": [
+        "паста",
+        "духовка"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "fried-potatoes",
+      "title": "Жареный картофель с луком",
+      "shortDescription": "Румяный гарнир на сковороде.",
+      "description": "Картофель с золотистой корочкой и луком.",
+      "cuisine": "Домашняя",
+      "category": "sides",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-side.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "potato",
+          "quantity": 700,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "dill",
+          "quantity": 8,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте картофель на среднем огне, не перемешивая слишком часто.",
+          "durationSeconds": 1200
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте лук, посолите и доведите до золотистого цвета.",
+          "durationSeconds": 600
+        }
+      ],
+      "tags": [
+        "гарнир",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "mashed-potatoes",
+      "title": "Картофельное пюре",
+      "shortDescription": "Нежный классический гарнир.",
+      "description": "Картофельное пюре с молоком и маслом.",
+      "cuisine": "Домашняя",
+      "category": "sides",
+      "cookingTimeMinutes": 35,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-side.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "potato",
+          "quantity": 900,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 180,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 45,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 6,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите картофель в подсоленной воде до мягкости.",
+          "durationSeconds": 1500
+        },
+        {
+          "number": 2,
+          "instruction": "Слейте воду, разомните картофель с горячим молоком и маслом.",
+          "durationSeconds": 240
+        }
+      ],
+      "tags": [
+        "гарнир",
+        "детское"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "roasted-broccoli",
+      "title": "Брокколи в духовке",
+      "shortDescription": "Простой овощной гарнир.",
+      "description": "Запечённая брокколи с чесноком и лимоном.",
+      "cuisine": "Европейская",
+      "category": "sides",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-side.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "broccoli",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Смешайте соцветия с маслом, чесноком и солью.",
+          "durationSeconds": 120
+        },
+        {
+          "number": 2,
+          "instruction": "Запекайте до румяных краёв и сбрызните лимонным соком.",
+          "durationSeconds": 1080
+        }
+      ],
+      "tags": [
+        "гарнир",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "couscous-vegetables",
+      "title": "Кускус с овощами",
+      "shortDescription": "Лёгкий гарнир за 15 минут.",
+      "description": "Кускус с обжаренными овощами и зеленью.",
+      "cuisine": "Североафриканская",
+      "category": "sides",
+      "cookingTimeMinutes": 15,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-side.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "couscous",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "vegetable-broth",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "zucchini",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "parsley",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Залейте кускус горячим бульоном и накройте.",
+          "durationSeconds": 300
+        },
+        {
+          "number": 2,
+          "instruction": "Обжарьте овощи, разрыхлите кускус вилкой и смешайте с зеленью.",
+          "durationSeconds": 420
+        }
+      ],
+      "tags": [
+        "гарнир",
+        "веган",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "bruschetta-tomato",
+      "title": "Брускетта с томатами",
+      "shortDescription": "Хрустящий хлеб с сочной начинкой.",
+      "description": "Итальянская закуска с томатами и базиликом.",
+      "cuisine": "Итальянская",
+      "category": "snacks",
+      "cookingTimeMinutes": 12,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-snack.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "bread",
+          "quantity": 240,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "basil",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 25,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Подсушите ломтики хлеба и натрите чесноком.",
+          "durationSeconds": 240
+        },
+        {
+          "number": 2,
+          "instruction": "Смешайте нарезанные томаты с маслом и базиликом, выложите на хлеб.",
+          "durationSeconds": 180
+        }
+      ],
+      "tags": [
+        "закуска",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "hummus-style-bean-dip",
+      "title": "Фасолевая намазка",
+      "shortDescription": "Нежная закуска из фасоли.",
+      "description": "Паста из фасоли с лимоном и чесноком.",
+      "cuisine": "Средиземноморская",
+      "category": "snacks",
+      "cookingTimeMinutes": 10,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-snack.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "beans",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "paprika",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Промойте фасоль и измельчите с чесноком и лимонным соком.",
+          "durationSeconds": 120
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте масло, приправьте паприкой и подайте с хлебом.",
+          "durationSeconds": 60
+        }
+      ],
+      "tags": [
+        "закуска",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "avocado-toast",
+      "title": "Тост с авокадо и яйцом",
+      "shortDescription": "Плотный завтрак или перекус.",
+      "description": "Хрустящий тост с кремовым авокадо и яйцом.",
+      "cuisine": "Современная",
+      "category": "snacks",
+      "cookingTimeMinutes": 15,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-snack.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "bread",
+          "quantity": 140,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "avocado",
+          "quantity": 220,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 2,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "black-pepper",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Поджарьте хлеб и разомните авокадо с лимонным соком.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Сварите яйца, выложите на тосты и приправьте перцем.",
+          "durationSeconds": 480
+        }
+      ],
+      "tags": [
+        "закуска",
+        "завтрак"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "mushroom-toast",
+      "title": "Тосты с грибами",
+      "shortDescription": "Ароматная горячая закуска.",
+      "description": "Шампиньоны в сливочном соусе на тосте.",
+      "cuisine": "Европейская",
+      "category": "snacks",
+      "cookingTimeMinutes": 20,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-snack.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "bread",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "mushrooms",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cream",
+          "quantity": 80,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "parsley",
+          "quantity": 8,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Обжарьте грибы на масле до испарения влаги.",
+          "durationSeconds": 480
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте сливки, прогрейте и подайте на поджаренном хлебе с петрушкой.",
+          "durationSeconds": 240
+        }
+      ],
+      "tags": [
+        "закуска",
+        "грибы"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "apple-charlotte",
+      "title": "Яблочная шарлотка",
+      "shortDescription": "Домашний яблочный пирог.",
+      "description": "Воздушный бисквит с большим количеством яблок.",
+      "cuisine": "Русская",
+      "category": "baking",
+      "cookingTimeMinutes": 65,
+      "difficulty": "medium",
+      "servings": 8,
+      "imageUrl": "/images/recipe-baking.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "apple",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 4,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "baking-powder",
+          "quantity": 7,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cinnamon",
+          "quantity": 3,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Взбейте яйца с сахаром, вмешайте муку и разрыхлитель.",
+          "durationSeconds": 300
+        },
+        {
+          "number": 2,
+          "instruction": "Залейте тестом яблоки в форме и выпекайте до сухой шпажки.",
+          "durationSeconds": 2700
+        }
+      ],
+      "tags": [
+        "выпечка",
+        "яблоки"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "banana-muffins",
+      "title": "Банановые маффины",
+      "shortDescription": "Мягкие маффины с бананом.",
+      "description": "Быстрая домашняя выпечка к чаю.",
+      "cuisine": "Американская",
+      "category": "baking",
+      "cookingTimeMinutes": 40,
+      "difficulty": "easy",
+      "servings": 8,
+      "imageUrl": "/images/recipe-baking.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "banana",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 220,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 2,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "baking-powder",
+          "quantity": 8,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Разомните бананы и смешайте с яйцами, сахаром и растопленным маслом.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Вмешайте муку с разрыхлителем, разложите в формы и выпекайте.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "выпечка",
+        "банан"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "cottage-cheese-casserole",
+      "title": "Творожная запеканка",
+      "shortDescription": "Нежная запеканка с изюмом.",
+      "description": "Сытный десерт из творога без сложного теста.",
+      "cuisine": "Русская",
+      "category": "baking",
+      "cookingTimeMinutes": 55,
+      "difficulty": "easy",
+      "servings": 6,
+      "imageUrl": "/images/recipe-baking.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "cottage-cheese",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 3,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "raisins",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sour-cream",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 15,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Смешайте творог с яйцами, сахаром, сметаной и изюмом.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Переложите в смазанную форму и выпекайте до румяной поверхности.",
+          "durationSeconds": 2400
+        }
+      ],
+      "tags": [
+        "творог",
+        "выпечка"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "berry-crumble",
+      "title": "Ягодный крамбл",
+      "shortDescription": "Ягоды под хрустящей крошкой.",
+      "description": "Простой десерт, который вкусен тёплым.",
+      "cuisine": "Британская",
+      "category": "desserts",
+      "cookingTimeMinutes": 40,
+      "difficulty": "easy",
+      "servings": 5,
+      "imageUrl": "/images/recipe-dessert.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "berries",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "flour",
+          "quantity": 130,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "sugar",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "oats",
+          "quantity": 80,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Выложите ягоды в форму и смешайте муку, сахар, масло и хлопья в крошку.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Посыпьте ягоды крошкой и запекайте до золотистой корочки.",
+          "durationSeconds": 1500
+        }
+      ],
+      "tags": [
+        "десерт",
+        "ягоды"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "baked-apples",
+      "title": "Запечённые яблоки с мёдом",
+      "shortDescription": "Тёплый фруктовый десерт.",
+      "description": "Яблоки с орехами, мёдом и корицей.",
+      "cuisine": "Домашняя",
+      "category": "desserts",
+      "cookingTimeMinutes": 35,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-dessert.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "apple",
+          "quantity": 700,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "walnuts",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cinnamon",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "raisins",
+          "quantity": 40,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Удалите сердцевины яблок и наполните орехами с изюмом.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Полейте мёдом, посыпьте корицей и запекайте до мягкости.",
+          "durationSeconds": 1500
+        }
+      ],
+      "tags": [
+        "десерт",
+        "яблоки"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "banana-smoothie",
+      "title": "Банановый смузи",
+      "shortDescription": "Густой напиток за пять минут.",
+      "description": "Банан, молоко и йогурт в одном стакане.",
+      "cuisine": "Современная",
+      "category": "drinks",
+      "cookingTimeMinutes": 5,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-drink.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "banana",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 350,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "yogurt",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 15,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Нарежьте банан и положите в чашу блендера.",
+          "durationSeconds": 30
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте молоко, йогурт и мёд, взбейте до гладкости.",
+          "durationSeconds": 60
+        }
+      ],
+      "tags": [
+        "напиток",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "berry-lassi",
+      "title": "Ягодный ласси",
+      "shortDescription": "Освежающий йогуртовый напиток.",
+      "description": "Ягоды и йогурт с лёгкой сладостью.",
+      "cuisine": "Индийская",
+      "category": "drinks",
+      "cookingTimeMinutes": 5,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-drink.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "berries",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "yogurt",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 20,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Поместите ягоды и йогурт в блендер.",
+          "durationSeconds": 30
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте молоко и мёд, взбейте до однородности.",
+          "durationSeconds": 60
+        }
+      ],
+      "tags": [
+        "напиток",
+        "ягоды"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "lemonade",
+      "title": "Домашний лимонад",
+      "shortDescription": "Цитрусовый прохладительный напиток.",
+      "description": "Лимонад из лимона, воды и мёда.",
+      "cuisine": "Домашняя",
+      "category": "drinks",
+      "cookingTimeMinutes": 10,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-drink.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 240,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 1200,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 70,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "orange",
+          "quantity": 150,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Выжмите сок лимонов и при желании апельсина.",
+          "durationSeconds": 180
+        },
+        {
+          "number": 2,
+          "instruction": "Разведите сок холодной водой и растворите мёд.",
+          "durationSeconds": 120
+        }
+      ],
+      "tags": [
+        "напиток",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "broccoli-cheese-frittata",
+      "title": "Фриттата с брокколи",
+      "shortDescription": "Запечённый омлет с овощами.",
+      "description": "Сытная фриттата с брокколи и сыром.",
+      "cuisine": "Итальянская",
+      "category": "breakfast",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-breakfast.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "egg",
+          "quantity": 5,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "broccoli",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 80,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Бланшируйте брокколи и смешайте яйца с молоком и сыром.",
+          "durationSeconds": 240
+        },
+        {
+          "number": 2,
+          "instruction": "Выложите брокколи в форму, залейте смесью и запекайте.",
+          "durationSeconds": 1080
+        }
+      ],
+      "tags": [
+        "завтрак",
+        "овощи"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "vegetable-noodle",
+      "title": "Овощная лапша с соевым соусом",
+      "shortDescription": "Быстрая сковорода с макаронами.",
+      "description": "Макароны с хрустящими овощами в азиатском стиле.",
+      "cuisine": "Азиатская",
+      "category": "main",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "pasta",
+          "quantity": 280,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "broccoli",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "soy-sauce",
+          "quantity": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "vegetable-oil",
+          "quantity": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите макароны до полуготовности.",
+          "durationSeconds": 420
+        },
+        {
+          "number": 2,
+          "instruction": "Быстро обжарьте овощи, добавьте макароны и соевый соус.",
+          "durationSeconds": 420
+        }
+      ],
+      "tags": [
+        "паста",
+        "веган",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "stuffed-peppers",
+      "title": "Фаршированные перцы",
+      "shortDescription": "Перцы с мясом и рисом в томатном соусе.",
+      "description": "Сытное домашнее блюдо для обеда.",
+      "cuisine": "Домашняя",
+      "category": "main",
+      "cookingTimeMinutes": 70,
+      "difficulty": "medium",
+      "servings": 5,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 700,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "minced-meat",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "rice",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "carrot",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato-sauce",
+          "quantity": 450,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 300,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Смешайте фарш с отварным рисом и луком, наполните очищенные перцы.",
+          "durationSeconds": 360
+        },
+        {
+          "number": 2,
+          "instruction": "Залейте соусом с водой и тушите под крышкой до мягкости.",
+          "durationSeconds": 2700
+        }
+      ],
+      "tags": [
+        "фарш",
+        "обед"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "cauliflower-gratin",
+      "title": "Гратен из цветной капусты",
+      "shortDescription": "Овощи под сырной корочкой.",
+      "description": "Запечённая цветная капуста в сливочном соусе.",
+      "cuisine": "Французская",
+      "category": "main",
+      "cookingTimeMinutes": 40,
+      "difficulty": "easy",
+      "servings": 4,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "cauliflower",
+          "quantity": 700,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cream",
+          "quantity": 250,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 140,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "butter",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "breadcrumbs",
+          "quantity": 30,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Отварите соцветия капусты до полуготовности.",
+          "durationSeconds": 360
+        },
+        {
+          "number": 2,
+          "instruction": "Залейте сливками, посыпьте сыром и сухарями, запекайте.",
+          "durationSeconds": 1200
+        }
+      ],
+      "tags": [
+        "овощи",
+        "запеканка"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "cucumber-yogurt-salad",
+      "title": "Огуречный салат с йогуртом",
+      "shortDescription": "Холодный салат с зеленью.",
+      "description": "Огурцы в лёгкой йогуртовой заправке.",
+      "cuisine": "Греческая",
+      "category": "salads",
+      "cookingTimeMinutes": 10,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-salad.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "cucumber",
+          "quantity": 450,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "yogurt",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 6,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "dill",
+          "quantity": 12,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Нарежьте огурцы и измельчите укроп с чесноком.",
+          "durationSeconds": 120
+        },
+        {
+          "number": 2,
+          "instruction": "Смешайте с йогуртом, посолите и охладите перед подачей.",
+          "durationSeconds": 60
+        }
+      ],
+      "tags": [
+        "салат",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "salmon-rice-bowl",
+      "title": "Боул с лососем и рисом",
+      "shortDescription": "Полноценный обед в одной миске.",
+      "description": "Рис с запечённым лососем, огурцом и авокадо.",
+      "cuisine": "Азиатская",
+      "category": "main",
+      "cookingTimeMinutes": 35,
+      "difficulty": "medium",
+      "servings": 2,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "salmon",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "rice",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "cucumber",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "avocado",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "soy-sauce",
+          "quantity": 25,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите рис и запеките лосось, смазав его соевым соусом.",
+          "durationSeconds": 1200
+        },
+        {
+          "number": 2,
+          "instruction": "Разложите рис, рыбу, огурец и авокадо в миски.",
+          "durationSeconds": 180
+        }
+      ],
+      "tags": [
+        "рыба",
+        "рис"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "lentil-salad",
+      "title": "Тёплый салат с чечевицей",
+      "shortDescription": "Сытный салат с овощами.",
+      "description": "Чечевица, запечённые овощи и лимонная заправка.",
+      "cuisine": "Средиземноморская",
+      "category": "salads",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 3,
+      "imageUrl": "/images/recipe-salad.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "lentils",
+          "quantity": 220,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "tomato",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "bell-pepper",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "spinach",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 35,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите чечевицу до мягкости и нарежьте овощи.",
+          "durationSeconds": 900
+        },
+        {
+          "number": 2,
+          "instruction": "Смешайте тёплую чечевицу с овощами, шпинатом, лимоном и маслом.",
+          "durationSeconds": 120
+        }
+      ],
+      "tags": [
+        "салат",
+        "веган"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "potato-casserole",
+      "title": "Картофельная запеканка с фаршем",
+      "shortDescription": "Сытное семейное блюдо.",
+      "description": "Слои картофеля и мясного фарша под сыром.",
+      "cuisine": "Домашняя",
+      "category": "main",
+      "cookingTimeMinutes": 70,
+      "difficulty": "medium",
+      "servings": 6,
+      "imageUrl": "/images/recipe-main.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "potato",
+          "quantity": 1000,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "minced-meat",
+          "quantity": 600,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "milk",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 1,
+          "unit": "pcs"
+        },
+        {
+          "ingredientSlug": "hard-cheese",
+          "quantity": 130,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Сварите картофель и приготовьте пюре с молоком и яйцом.",
+          "durationSeconds": 1500
+        },
+        {
+          "number": 2,
+          "instruction": "Выложите в форму обжаренный фарш между слоями пюре, посыпьте сыром и запекайте.",
+          "durationSeconds": 2100
+        }
+      ],
+      "tags": [
+        "запеканка",
+        "фарш"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "orange-smoothie",
+      "title": "Апельсиновый смузи",
+      "shortDescription": "Солнечный фруктовый напиток.",
+      "description": "Апельсин и банан с йогуртом.",
+      "cuisine": "Современная",
+      "category": "drinks",
+      "cookingTimeMinutes": 5,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/images/recipe-drink.svg",
+      "ingredients": [
+        {
+          "ingredientSlug": "orange",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "banana",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "yogurt",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "ingredientSlug": "honey",
+          "quantity": 10,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Очистите апельсины и банан, нарежьте крупными кусочками.",
+          "durationSeconds": 90
+        },
+        {
+          "number": 2,
+          "instruction": "Взбейте фрукты с йогуртом и мёдом до кремовой текстуры.",
+          "durationSeconds": 60
+        }
+      ],
+      "tags": [
+        "напиток",
+        "фрукты"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "pesto-cherry-pasta",
+      "title": "Паста с песто и томатами",
+      "shortDescription": "Базилик, черри и пармезан в сливочном соусе из песто.",
+      "description": "Свежий базилик и пармезан образуют густой соус, а сочные черри добавляют кислинку. Подойдёт любая длинная паста.",
+      "cuisine": "Итальянская",
+      "category": "main",
+      "cookingTimeMinutes": 25,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/hero/pesto.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "pasta",
+          "quantity": 180,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "basil",
+          "quantity": 40,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "parmesan",
+          "quantity": 50,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "cherry-tomato",
+          "quantity": 150,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 25,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "garlic",
+          "quantity": 4,
+          "unit": "g",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 3,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Отварите пасту по инструкции на упаковке. Отлейте немного воды от варки и слейте остальную.",
+          "durationSeconds": 600
+        },
+        {
+          "number": 2,
+          "instruction": "Измельчите базилик с пармезаном и оливковым маслом. При желании добавьте чеснок. Разбавьте соус ложкой воды от пасты.",
+          "durationSeconds": null
+        },
+        {
+          "number": 3,
+          "instruction": "Разрежьте черри пополам. Перемешайте горячую пасту с соусом и томатами и сразу подавайте.",
+          "durationSeconds": null
+        }
+      ],
+      "tags": [
+        "рекомендация дня",
+        "паста"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "salmon-asparagus",
+      "title": "Лосось со спаржей",
+      "shortDescription": "Запечённое филе лосося с хрустящей спаржей.",
+      "description": "Нежный лосось и запечённая спаржа готовятся на одном противне. Добавьте лимон перед подачей.",
+      "cuisine": "Средиземноморская",
+      "category": "main",
+      "cookingTimeMinutes": 30,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/hero/salmon.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "salmon",
+          "quantity": 300,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "asparagus",
+          "quantity": 200,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 40,
+          "unit": "g",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 2,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Разогрейте духовку до 200 °C. У спаржи срежьте жёсткие кончики. Промокните филе бумажным полотенцем.",
+          "durationSeconds": null
+        },
+        {
+          "number": 2,
+          "instruction": "Выложите филе и спаржу на противень, сбрызните маслом и при желании посолите.",
+          "durationSeconds": null
+        },
+        {
+          "number": 3,
+          "instruction": "Запекайте примерно 15 минут, пока рыба полностью не приготовится и не начнёт легко разделяться вилкой. Подайте с лимоном.",
+          "durationSeconds": 900
+        }
+      ],
+      "tags": [
+        "на главной",
+        "рыба"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "green-quinoa-bowl",
+      "title": "Зелёный боул с киноа",
+      "shortDescription": "Киноа, шпинат и авокадо с лёгкой заправкой.",
+      "description": "Рассыпчатая киноа, свежий шпинат и спелое авокадо. Яйцо можно добавить по желанию.",
+      "cuisine": "Современная",
+      "category": "salads",
+      "cookingTimeMinutes": 20,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/hero/quinoa.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "quinoa",
+          "quantity": 140,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "spinach",
+          "quantity": 75,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "avocado",
+          "quantity": 120,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 15,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "egg",
+          "quantity": 2,
+          "unit": "pcs",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "lemon",
+          "quantity": 25,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Промойте киноа и отварите под крышкой по инструкции на упаковке. Дайте крупе постоять пару минут.",
+          "durationSeconds": 900
+        },
+        {
+          "number": 2,
+          "instruction": "Вымойте шпинат и нарежьте авокадо. Если используете яйца, отварите их отдельно до готовности.",
+          "durationSeconds": null
+        },
+        {
+          "number": 3,
+          "instruction": "Разложите киноа и овощи по мискам, полейте оливковым маслом. При желании добавьте яйцо и немного лимонного сока.",
+          "durationSeconds": null
+        }
+      ],
+      "tags": [
+        "на главной",
+        "быстро"
+      ],
+      "isPublished": true
+    },
+    {
+      "slug": "pumpkin-cream-soup",
+      "title": "Тыквенный крем-суп",
+      "shortDescription": "Бархатистый суп из тыквы со сливками.",
+      "description": "Тыкву и лук варят до мягкости, затем измельчают со сливками. Поджаренные семечки добавляют текстуру.",
+      "cuisine": "Домашняя",
+      "category": "soups",
+      "cookingTimeMinutes": 40,
+      "difficulty": "easy",
+      "servings": 2,
+      "imageUrl": "/hero/pumpkin.webp",
+      "ingredients": [
+        {
+          "ingredientSlug": "pumpkin",
+          "quantity": 500,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "cream",
+          "quantity": 150,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "onion",
+          "quantity": 70,
+          "unit": "g",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "water",
+          "quantity": 500,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "olive-oil",
+          "quantity": 10,
+          "unit": "ml",
+          "isOptional": false
+        },
+        {
+          "ingredientSlug": "pumpkin-seeds",
+          "quantity": 12,
+          "unit": "g",
+          "isOptional": true
+        },
+        {
+          "ingredientSlug": "salt",
+          "quantity": 4,
+          "unit": "g",
+          "isOptional": true
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "instruction": "Очистите тыкву, нарежьте кубиками. Нарежьте лук и томите в масле до мягкости.",
+          "durationSeconds": 300
+        },
+        {
+          "number": 2,
+          "instruction": "Добавьте тыкву и воду. Варите под крышкой, пока тыква не станет мягкой.",
+          "durationSeconds": 1200
+        },
+        {
+          "number": 3,
+          "instruction": "Измельчите суп блендером, влейте сливки и прогрейте. Семечки можно подрумянить на сухой сковороде и добавить при подаче.",
+          "durationSeconds": null
+        }
+      ],
+      "tags": [
+        "на главной",
+        "суп"
+      ],
+      "isPublished": true
+    }
+  ],
+  "demoFridge": [
+    {
+      "ingredientSlug": "spinach",
+      "quantity": 120,
+      "expiresInDays": 1
+    },
+    {
+      "ingredientSlug": "parmesan",
+      "quantity": 100,
+      "expiresInDays": 2
+    },
+    {
+      "ingredientSlug": "cherry-tomato",
+      "quantity": 250,
+      "expiresInDays": 3
+    },
+    {
+      "ingredientSlug": "pasta",
+      "quantity": 400,
+      "expiresInDays": null
+    },
+    {
+      "ingredientSlug": "basil",
+      "quantity": 60,
+      "expiresInDays": 5
+    },
+    {
+      "ingredientSlug": "olive-oil",
+      "quantity": 200,
+      "expiresInDays": null
+    },
+    {
+      "ingredientSlug": "salmon",
+      "quantity": 300,
+      "expiresInDays": 4
+    },
+    {
+      "ingredientSlug": "avocado",
+      "quantity": 240,
+      "expiresInDays": 5
+    },
+    {
+      "ingredientSlug": "egg",
+      "quantity": 6,
+      "expiresInDays": 8
+    },
+    {
+      "ingredientSlug": "pumpkin",
+      "quantity": 500,
+      "expiresInDays": 12
+    },
+    {
+      "ingredientSlug": "cream",
+      "quantity": 200,
+      "expiresInDays": 7
+    },
+    {
+      "ingredientSlug": "quinoa",
+      "quantity": 200,
+      "expiresInDays": null
+    }
+  ]
+}

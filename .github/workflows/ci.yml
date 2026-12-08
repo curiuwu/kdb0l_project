@@ -1,0 +1,70 @@
+name: FridgeChef CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: dotnet restore backend/FridgeChef.sln --locked-mode
+      - run: dotnet test backend/FridgeChef.sln -c Release --no-restore
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run build
+      - run: dotnet publish backend/src/FridgeChef.Api/FridgeChef.Api.csproj -c Release --no-restore -o "$RUNNER_TEMP/release"
+      - name: End-to-end tests
+        shell: bash
+        run: |
+          release="$RUNNER_TEMP/release"
+          mkdir -p "$release/wwwroot" "$RUNNER_TEMP/fridgechef/keys"
+          cp -a frontend/dist/. "$release/wwwroot/"
+
+          export ASPNETCORE_ENVIRONMENT=Development
+          export ASPNETCORE_URLS=http://127.0.0.1:5080
+          export ConnectionStrings__Sqlite="Data Source=$RUNNER_TEMP/fridgechef/e2e.db;Foreign Keys=True;Default Timeout=30"
+          export DataProtection__KeyPath="$RUNNER_TEMP/fridgechef/keys"
+          export Database__Migrate=true Database__Seed=true
+          export Seed__AdminEmail=admin@fridgechef.local
+          export Seed__AdminPassword="Fc!$(openssl rand -hex 18)8a"
+          echo "::add-mask::$Seed__AdminPassword"
+          export E2E_ADMIN_EMAIL="$Seed__AdminEmail" E2E_ADMIN_PASSWORD="$Seed__AdminPassword"
+          export PLAYWRIGHT_BASE_URL="$ASPNETCORE_URLS"
+
+          (cd "$release" && exec dotnet FridgeChef.Api.dll) > "$RUNNER_TEMP/fridgechef/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            curl --fail --silent "$ASPNETCORE_URLS/health" && break
+            sleep 1
+          done
+          curl --fail --silent --show-error "$ASPNETCORE_URLS/health"
+
+          cd frontend
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-diagnostics
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+            ${{ runner.temp }}/fridgechef/server.log
