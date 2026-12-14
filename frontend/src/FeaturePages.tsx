@@ -14,6 +14,7 @@ type Ingredient = { id: string; name: string; category: string; baseUnit: Unit }
 type RecipeIngredient = {
   ingredientId: string; name: string; quantity: number; unit: Unit; isOptional: boolean;
   availableQuantity?: number; missingQuantity?: number;
+  substitutions?: Array<{ ingredientId: string; name: string; quantity: number; unit: Unit }>;
 };
 type Step = { number: number; instruction: string; durationSeconds?: number };
 type Recipe = {
@@ -30,6 +31,9 @@ type Catalog = { items: Recipe[]; total: number };
 
 const units: Record<Unit, string> = { g: 'г', ml: 'мл', pcs: 'шт.', kg: 'кг', l: 'л' };
 const formatNumber = (value: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 }).format(value);
+const substitutionText = (item: RecipeIngredient) => item.substitutions?.length
+  ? item.substitutions.map(substitution => `${substitution.name} — ${formatNumber(substitution.quantity)} ${units[substitution.unit] || substitution.unit}`).join(', ')
+  : null;
 const api = {
   get: <T,>(path: string) => client.get(path) as Promise<T>,
   post: <T,>(path: string, value?: unknown) => client.post<T>(path, value),
@@ -73,11 +77,19 @@ export function RecipePage() {
   const [timer, setTimer] = useState<number>();
   const operationKey = useRef<string | null>(null);
 
-  useEffect(() => { if (recipe.data) setServings(recipe.data.servings); }, [recipe.data?.id]);
+  useEffect(() => {
+    if (recipe.data) setServings(recipe.data.servings);
+    setOptionalIds([]);
+    setConfirmCook(false);
+  }, [recipe.data?.id]);
+  useEffect(() => { operationKey.current = null; }, [id, servings, optionalIds]);
   const match = useQuery({
-    queryKey: ['match', id, servings],
+    queryKey: ['match', id, servings, optionalIds, session?.id],
     enabled: Boolean(id && servings),
-    queryFn: () => api.post<Recipe>(`/recipes/${id}/match`, { servings, items: guestItems(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    queryFn: () => api.post<Recipe>(`/recipes/${id}/match`, {
+      servings, optionalIngredientIds: optionalIds, items: guestItems(),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
   });
   const shopping = useMutation({
     mutationFn: () => api.post<void>('/shopping-list/from-recipes', { recipeIds: [id], servings: { [id]: servings } }),
@@ -115,6 +127,8 @@ export function RecipePage() {
   if (!details || recipe.error) return <Problem error={recipe.error}/>;
 
   const ingredients = evaluated?.ingredients || details.ingredients || [];
+  const canDeduct = evaluated?.canCook && !match.isFetching
+    && !ingredients.some(item => item.isOptional && optionalIds.includes(item.ingredientId) && item.missingQuantity);
   return <div className="recipe-detail">
     <Link className="back-link" to="/recipes"><ChevronLeft size={17}/>К каталогу</Link>
     <div className="recipe-layout">
@@ -142,16 +156,16 @@ export function RecipePage() {
         <div className={`match-summary ${evaluated?.canCook ? 'ready' : ''}`}><b>{Math.round(evaluated?.matchPercentage ?? 0)}%</b><span>{evaluated?.canCook ? 'Можно приготовить сейчас' : 'Проверьте недостающие продукты'}</span><i><em style={{ width: `${evaluated?.matchPercentage ?? 0}%` }}/></i></div>
         {match.isLoading ? <p className="muted">Считаем наличие продуктов…</p> : <p className="reason-copy">{evaluated?.reason}</p>}
         <h2>Ингредиенты</h2>
-        <ul className="ingredient-list">{ingredients.map(item => <li key={item.ingredientId}><label>{item.isOptional ? <input type="checkbox" checked={optionalIds.includes(item.ingredientId)} onChange={event => setOptionalIds(ids => event.target.checked ? [...ids, item.ingredientId] : ids.filter(value => value !== item.ingredientId))}/> : null}<span>{item.name}{item.isOptional && ' · по желанию'}</span></label><b className={item.missingQuantity ? 'missing' : ''}>{formatNumber(item.quantity)} {units[item.unit] || item.unit}{item.missingQuantity ? <small>не хватает {formatNumber(item.missingQuantity)}</small> : null}</b></li>)}</ul>
+        <ul className="ingredient-list">{ingredients.map(item => <li key={item.ingredientId}><label>{item.isOptional ? <input type="checkbox" checked={optionalIds.includes(item.ingredientId)} onChange={event => setOptionalIds(ids => event.target.checked ? [...ids, item.ingredientId] : ids.filter(value => value !== item.ingredientId))}/> : null}<span>{item.name}{item.isOptional && ' · по желанию'}{substitutionText(item) ? <small className="substitution-note">Используем замену: {substitutionText(item)}</small> : null}</span></label><b className={item.missingQuantity ? 'missing' : ''}>{formatNumber(item.quantity)} {units[item.unit] || item.unit}{item.missingQuantity ? <small>не хватает {formatNumber(item.missingQuantity)}</small> : null}</b></li>)}</ul>
         {evaluated?.expiringIngredients?.length ? <p className="expiry-note">Используйте скорее: {evaluated.expiringIngredients.join(', ')}.</p> : null}
         {evaluated?.excludedOptionalIngredients?.length ? <p className="muted">По настройкам исключено: {evaluated.excludedOptionalIngredients.join(', ')}.</p> : null}
-        {session ? <><button className="primary-action" disabled={!evaluated?.canCook || cook.isPending} onClick={() => setConfirmCook(true)}><PackageCheck size={18}/>Приготовить и списать продукты</button>
+        {session ? <><button className="primary-action" disabled={!canDeduct || cook.isPending} onClick={() => setConfirmCook(true)}><PackageCheck size={18}/>Приготовить и списать продукты</button>
           <button className="secondary-action" disabled={shopping.isPending || !evaluated?.missingIngredients?.length} onClick={() => shopping.mutate()}><ShoppingBag size={18}/>Добавить недостающее в покупки</button></>
           : <Link className="secondary-action" to="/login">Войти для покупок и списания</Link>}
         {shopping.error || cook.error || match.error ? <Problem compact error={shopping.error || cook.error || match.error}/> : null}
       </aside>
     </div>
-    {confirmCook ? <div className="confirm-layer" role="dialog" aria-modal="true" aria-labelledby="cook-confirm-title"><div className="confirm-card"><h2 id="cook-confirm-title">Списать продукты?</h2><p>Будут использованы непросроченные партии с ближайшим сроком годности.</p><ul>{ingredients.filter(item => !item.isOptional || optionalIds.includes(item.ingredientId)).map(item => <li key={item.ingredientId}>{item.name}<b>{formatNumber(item.quantity)} {units[item.unit]}</b></li>)}</ul><div><button className="quiet-button" onClick={() => setConfirmCook(false)} disabled={cook.isPending}>Отмена</button><button className="primary-action" onClick={() => cook.mutate()} disabled={cook.isPending}>{cook.isPending ? 'Списываем…' : 'Подтвердить списание'}</button></div>{cook.error && <Problem compact error={cook.error}/>}</div></div> : null}
+    {confirmCook ? <div className="confirm-layer" role="dialog" aria-modal="true" aria-labelledby="cook-confirm-title"><div className="confirm-card"><h2 id="cook-confirm-title">Списать продукты?</h2><p>Будут использованы непросроченные партии с ближайшим сроком годности.</p><ul>{ingredients.filter(item => !item.isOptional || optionalIds.includes(item.ingredientId)).map(item => <li key={item.ingredientId}><span>{item.name}{substitutionText(item) ? <small className="substitution-note">Замена: {substitutionText(item)}</small> : null}</span><b>{formatNumber(item.quantity)} {units[item.unit]}</b></li>)}</ul><div><button className="quiet-button" onClick={() => setConfirmCook(false)} disabled={cook.isPending}>Отмена</button><button className="primary-action" onClick={() => cook.mutate()} disabled={!canDeduct || cook.isPending}>{cook.isPending ? 'Списываем…' : 'Подтвердить списание'}</button></div>{cook.error && <Problem compact error={cook.error}/>}</div></div> : null}
   </div>;
 }
 
@@ -164,6 +178,7 @@ export function ShoppingPage() {
   const [transfer, setTransfer] = useState(false);
   const [confirmed, setConfirmed] = useState<Record<string, { quantity: string; expires: string }>>({});
   const [edit, setEdit] = useState<{ item: ShoppingItem; quantity: string }>();
+  const [purchaseMessage, setPurchaseMessage] = useState<string>();
   const items = useQuery({ queryKey: ['shopping'], queryFn: () => api.get<ShoppingItem[]>('/shopping-list') });
   const matches = useQuery({ queryKey: ['ingredients', search], queryFn: () => client.ingredients(search) as Promise<Ingredient[]>, enabled: search.length > 1 && !ingredient });
   const recipes = useQuery({ queryKey: ['shopping-recipes'], queryFn: () => api.get<Catalog>('/recipes?pageSize=100') });
@@ -172,12 +187,19 @@ export function ShoppingPage() {
   const update = useMutation({
     mutationFn: ({ id, isCompleted }: { id: string; isCompleted: boolean }) => api.put(`/shopping-list/${id}`, { isCompleted }),
     onMutate: async ({ id, isCompleted }) => {
+      setPurchaseMessage(undefined);
       await cache.cancelQueries({ queryKey: ['shopping'] });
       const before = cache.getQueryData<ShoppingItem[]>(['shopping']);
-      cache.setQueryData<ShoppingItem[]>(['shopping'], list => list?.map(item => item.id === id ? { ...item, isCompleted } : item));
+      cache.setQueryData<ShoppingItem[]>(['shopping'], list => isCompleted
+        ? list?.filter(item => item.id !== id)
+        : list?.map(item => item.id === id ? { ...item, isCompleted } : item));
       return before;
     },
     onError: (_error, _input, before) => cache.setQueryData(['shopping'], before),
+    onSuccess: (_result, { isCompleted }) => {
+      if (isCompleted) setPurchaseMessage('Покупка добавлена в холодильник.');
+      ['shopping', 'fridge', 'recommendations', 'home-recipes', 'recipes', 'favorites', 'match'].forEach(key => cache.invalidateQueries({ queryKey: [key] }));
+    },
     onSettled: () => cache.invalidateQueries({ queryKey: ['shopping'] }),
   });
   const remove = useMutation({ mutationFn: (id: string) => api.del(`/shopping-list/${id}`), onSuccess: () => cache.invalidateQueries({ queryKey: ['shopping'] }) });
@@ -195,9 +217,10 @@ export function ShoppingPage() {
   const toggle = (id: string) => setSelected(value => value.includes(id) ? value.filter(item => item !== id) : [...value, id]);
 
   return <div className="shopping-page">
-    <header className="feature-heading"><div><h1>Список покупок</h1><p>Куплено {completed.length} из {list.length}</p></div></header>
+    <header className="feature-heading"><div><h1>Список покупок</h1><p>Отметьте продукт, когда купили его. Он сразу появится в холодильнике.</p></div></header>
     <div className="shopping-layout"><section className="shopping-main">
       <form className="manual-add" onSubmit={(event: FormEvent) => { event.preventDefault(); if (ingredient) add.mutate(); }}><label>Продукт<input value={ingredient?.name ?? search} onChange={event => { setIngredient(undefined); setSearch(event.target.value); }} placeholder="Начните вводить название" required/>{matches.data?.length ? <span className="choice-menu">{matches.data.map(item => <button type="button" key={item.id} onClick={() => { setIngredient(item); setSearch(''); }}>{item.name}<small>{item.category}</small></button>)}</span> : null}</label><label>Количество<input type="number" min="0.001" step="0.001" value={quantity} onChange={event => setQuantity(Number(event.target.value))}/></label><button className="primary-action" disabled={!ingredient || add.isPending}><Plus size={18}/>Добавить</button></form>
+      {purchaseMessage && <p className="purchase-success" role="status"><Check size={17}/>{purchaseMessage}</p>}
       {(add.error || update.error || remove.error || clear.error) && <Problem compact error={add.error || update.error || remove.error || clear.error}/>}
       {items.isLoading ? <div className="feature-loading">Загружаем список…</div> : items.error ? <><Problem error={items.error}/><button className="quiet-button" onClick={() => items.refetch()}>Повторить</button></>
       : list.length ? <div className="shopping-items shopping-categories">{categories.map(category => <section key={category}><h2>{category}</h2>

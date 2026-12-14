@@ -37,7 +37,6 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
     private readonly decimal _categoryWeight = configuration.GetValue("Recommendation:CategoryWeight", 0.10m);
     private readonly decimal _timeWeight = configuration.GetValue("Recommendation:TimeWeight", 0.05m);
 
-    private sealed record Stock(decimal Total, decimal Expiring);
     private sealed record Diet(bool Vegetarian, bool Vegan, HashSet<Guid> Excluded, HashSet<string> Allergens);
 
     public async Task<IReadOnlyList<RecipeDto>> GetAsync(Guid userId, int? servings, CancellationToken ct)
@@ -45,7 +44,8 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         ValidateServings(servings);
         var preferences = await PreferencesAsync(userId, ct);
         var stock = await UserStockAsync(userId, EndpointMappings.LocalDate(preferences?.TimeZone), ct);
-        return Rank(await PublishedRecipes().ToListAsync(ct), stock, servings, preferences);
+        var alternatives = await IngredientAllocator.LoadSubstitutesAsync(db, stock, ct);
+        return Rank(await PublishedRecipes().ToListAsync(ct), stock, alternatives, servings, preferences);
     }
 
     public async Task<IReadOnlyList<RecipeDto>> PreviewAsync(IReadOnlyList<PreviewFridgeItem> items, int? servings,
@@ -53,7 +53,8 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
     {
         ValidateServings(servings);
         var stock = await GuestStockAsync(items, EndpointMappings.LocalDate(timeZone), ct);
-        return Rank(await PublishedRecipes().ToListAsync(ct), stock, servings, null);
+        var alternatives = await IngredientAllocator.LoadSubstitutesAsync(db, stock, ct);
+        return Rank(await PublishedRecipes().ToListAsync(ct), stock, alternatives, servings, null);
     }
 
     public async Task<RecipeDto> MatchAsync(Guid recipeId, Guid? userId, RecipeMatchRequest request, CancellationToken ct)
@@ -66,7 +67,9 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         var stock = userId is { } owner
             ? await UserStockAsync(owner, today, ct)
             : await GuestStockAsync(request.Items ?? [], today, ct);
-        return Calculate(recipe, stock, request.Servings, preferences, Restrictions(preferences), Categories(preferences));
+        var alternatives = await IngredientAllocator.LoadSubstitutesAsync(db, stock, ct);
+        return Calculate(recipe, stock, alternatives, request.Servings, preferences, Restrictions(preferences),
+            Categories(preferences), request.OptionalIngredientIds?.ToHashSet());
     }
 
     public async Task<PagedResult<RecipeDto>> CatalogAsync(Guid? userId, CatalogParameters filter, CancellationToken ct)
@@ -98,9 +101,10 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         if (needsMatch)
         {
             var today = EndpointMappings.LocalDate(preferences?.TimeZone);
-            var stock = userId is { } owner ? await UserStockAsync(owner, today, ct) : new Dictionary<Guid, Stock>();
+            var stock = userId is { } owner ? await UserStockAsync(owner, today, ct) : [];
+            var alternatives = await IngredientAllocator.LoadSubstitutesAsync(db, stock, ct);
             var categories = Categories(preferences);
-            entries = recipes.Select(x => Calculate(x, stock, null, preferences, diet, categories));
+            entries = recipes.Select(x => Calculate(x, stock, alternatives, null, preferences, diet, categories));
         }
         else entries = recipes.Select(Describe);
 
@@ -123,8 +127,8 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         return new(all.Skip((page - 1) * pageSize).Take(pageSize).ToArray(), all.Count, page, pageSize);
     }
 
-    private IReadOnlyList<RecipeDto> Rank(IEnumerable<Recipe> recipes, Dictionary<Guid, Stock> stock, int? servings,
-        UserPreferences? preferences)
+    private IReadOnlyList<RecipeDto> Rank(IEnumerable<Recipe> recipes, Dictionary<Guid, IngredientStock> stock,
+        IReadOnlyList<Ingredient> alternatives, int? servings, UserPreferences? preferences)
     {
         var diet = Restrictions(preferences);
         var categories = Categories(preferences);
@@ -132,7 +136,7 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
             .Where(x => preferences is not { StrictTimeLimit: true, PreferredCookingTimeMinutes: { } limit }
                 || x.CookingTimeMinutes <= limit)
             .Where(x => x.Ingredients.Where(i => !i.IsOptional).All(i => IsAllowed(i.Ingredient, diet)))
-            .Select(x => Calculate(x, stock, servings, preferences, diet, categories))
+            .Select(x => Calculate(x, stock, alternatives, servings, preferences, diet, categories))
             .OrderByDescending(x => x.CanCook).ThenByDescending(x => x.Score)
             .ThenBy(x => x.MissingIngredients!.Count).ThenBy(x => x.CookingTimeMinutes).ThenBy(x => x.Id)
             .ToList();
@@ -140,21 +144,21 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
 
     private IQueryable<Recipe> PublishedRecipes() =>
         db.Recipes.AsNoTracking().AsSplitQuery().Where(x => x.IsPublished)
-            .Include(x => x.Category).Include(x => x.Ingredients).ThenInclude(x => x.Ingredient).ThenInclude(x => x.Allergens);
+            .Include(x => x.Category).Include(x => x.Ingredients).ThenInclude(x => x.Ingredient);
 
     private Task<UserPreferences?> PreferencesAsync(Guid userId, CancellationToken ct) =>
-        db.Preferences.AsNoTracking().AsSplitQuery().Include(x => x.ExcludedIngredients).Include(x => x.Allergens)
+        db.Preferences.AsNoTracking()
             .SingleOrDefaultAsync(x => x.UserId == userId, ct);
 
-    private async Task<Dictionary<Guid, Stock>> UserStockAsync(Guid userId, DateOnly today, CancellationToken ct)
+    private async Task<Dictionary<Guid, IngredientStock>> UserStockAsync(Guid userId, DateOnly today, CancellationToken ct)
     {
         var items = await db.FridgeItems.AsNoTracking()
             .Where(x => x.UserId == userId && (x.ExpirationDate == null || x.ExpirationDate >= today))
             .Select(x => new { x.IngredientId, x.Quantity, x.ExpirationDate }).ToListAsync(ct);
-        return Combine(items.Select(x => (x.IngredientId, x.Quantity, x.ExpirationDate)), today);
+        return IngredientAllocator.CombineStock(items.Select(x => (x.IngredientId, x.Quantity, x.ExpirationDate)), today);
     }
 
-    private async Task<Dictionary<Guid, Stock>> GuestStockAsync(IReadOnlyList<PreviewFridgeItem>? items, DateOnly today,
+    private async Task<Dictionary<Guid, IngredientStock>> GuestStockAsync(IReadOnlyList<PreviewFridgeItem>? items, DateOnly today,
         CancellationToken ct)
     {
         if (items is null || items.Count > 250)
@@ -165,22 +169,13 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         var units = await db.Ingredients.AsNoTracking().Where(x => ids.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.BaseUnit, ct);
         if (units.Count != ids.Count) throw new ArgumentException("Один из ингредиентов отсутствует в справочнике.");
-        return Combine(items.Select(x => (x.IngredientId,
+        return IngredientAllocator.CombineStock(items.Select(x => (x.IngredientId,
             UnitConversion.ValidatedAmount(x.Quantity, x.Unit, units[x.IngredientId]), x.ExpirationDate)), today);
     }
 
-    private static Dictionary<Guid, Stock> Combine(IEnumerable<(Guid Id, decimal Quantity, DateOnly? Expires)> items,
-        DateOnly today)
-    {
-        var cutoff = today.AddDays(3);
-        return items.Where(x => x.Expires is null || x.Expires >= today)
-            .GroupBy(x => x.Id)
-            .ToDictionary(x => x.Key, x => new Stock(x.Sum(y => y.Quantity),
-                x.Where(y => y.Expires is not null && y.Expires <= cutoff).Sum(y => y.Quantity)));
-    }
-
-    private RecipeDto Calculate(Recipe recipe, Dictionary<Guid, Stock> stock, int? requestedServings,
-        UserPreferences? preferences, Diet diet, HashSet<Guid> categories)
+    private RecipeDto Calculate(Recipe recipe, Dictionary<Guid, IngredientStock> stock, IReadOnlyList<Ingredient> alternatives,
+        int? requestedServings, UserPreferences? preferences, Diet diet, HashSet<Guid> categories,
+        HashSet<Guid>? selectedOptional = null)
     {
         var servings = requestedServings ?? recipe.Servings;
         var ingredients = new List<RecipeIngredientDto>();
@@ -190,6 +185,12 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         var requiredCount = 0;
         var prohibitedRequired = false;
         decimal totalRatio = 0;
+        var demands = recipe.Ingredients
+            .Where(item => !item.IsOptional || selectedOptional is null || selectedOptional.Contains(item.IngredientId))
+            .Select(item => new IngredientDemand(item.Ingredient,
+                Scale(item.Quantity, servings, recipe.Servings), item.IsOptional));
+        var allocations = IngredientAllocator.Plan(demands, stock, alternatives, ingredient => IsAllowed(ingredient, diet))
+            .ToDictionary(row => row.Demand.Ingredient.Id);
 
         foreach (var item in recipe.Ingredients)
         {
@@ -201,11 +202,16 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
             }
 
             var need = Scale(item.Quantity, servings, recipe.Servings);
-            var available = stock.GetValueOrDefault(item.IngredientId);
-            var have = available?.Total ?? 0m;
-            var shortage = Math.Max(need - have, 0m);
+            var allocation = allocations.GetValueOrDefault(item.IngredientId);
+            var shortage = allocation?.Missing ?? 0m;
+            var have = allocation is null ? 0m : need - shortage;
             var row = new RecipeIngredientDto(item.IngredientId, item.Ingredient.Name, need,
-                UnitConversion.Display(item.Ingredient.BaseUnit), item.IsOptional, have, shortage);
+                UnitConversion.Display(item.Ingredient.BaseUnit), item.IsOptional, have, shortage)
+            {
+                Substitutions = allocation?.Uses.Where(use => use.Ingredient.Id != item.IngredientId)
+                    .Select(use => new RecipeSubstitutionDto(use.Ingredient.Id, use.Ingredient.Name, use.Quantity,
+                        UnitConversion.Display(use.Ingredient.BaseUnit))).ToList()
+            };
             ingredients.Add(row);
             if (item.IsOptional) continue;
 
@@ -213,11 +219,14 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
             prohibitedRequired |= !allowed;
             totalRatio += Math.Min(have / need, 1m);
             if (shortage > 0) missing.Add(row);
-            if (available is { Expiring: > 0 }) expiring.Add(item.Ingredient.Name);
+            if (allocation is not null)
+                expiring.AddRange(allocation.Uses.Where(use => use.IsExpiring).Select(use => use.Ingredient.Name));
         }
 
         var ratio = requiredCount == 0 ? 1m : totalRatio / requiredCount;
-        var expiry = requiredCount == 0 ? 0m : (decimal)expiring.Count / requiredCount;
+        var expiry = requiredCount == 0 ? 0m : (decimal)allocations.Values.Count(allocation =>
+            !allocation.Demand.IsOptional && allocation.Uses.Any(use => use.IsExpiring)) / requiredCount;
+        expiring = expiring.Distinct().ToList();
         var category = categories.Count == 0 ? 0.5m : categories.Contains(recipe.CategoryId) ? 1m : 0m;
         var time = preferences?.PreferredCookingTimeMinutes is int preferred && preferred > 0
             ? Math.Min((decimal)preferred / recipe.CookingTimeMinutes, 1m) : 0.5m;
@@ -241,12 +250,18 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         {
             Servings = servings, MatchPercentage = Math.Round(100m * ratio, 2), Score = score, CanCook = canCook,
             Reason = reason, Ingredients = ingredients, MissingIngredients = missing, Groups = groups,
-            AvailableIngredients = ingredients.Where(x => x.MissingQuantity == 0).ToArray(),
+            AvailableIngredients = ingredients.Where(x => allocations.ContainsKey(x.IngredientId) && x.MissingQuantity == 0).ToArray(),
             ExpiringIngredients = expiring, ExcludedOptionalIngredients = excluded
         };
     }
 
     internal static decimal Scale(decimal amount, int servings, int baseServings) => amount * servings / baseServings;
+
+    internal static Func<Ingredient, bool> AllowedFor(UserPreferences? preferences)
+    {
+        var diet = Restrictions(preferences);
+        return ingredient => IsAllowed(ingredient, diet);
+    }
 
     private static void ValidateServings(int? servings)
     {

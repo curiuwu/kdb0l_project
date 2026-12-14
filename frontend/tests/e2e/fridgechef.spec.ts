@@ -107,10 +107,8 @@ test('недостающие продукты отображаются в пок
   await expect(page.getByText(item.name, { exact: true }).first()).toBeVisible();
   const purchase = page.locator('.shopping-items article').filter({ hasText: item.name });
   await purchase.getByRole('checkbox').click();
-  await expect(purchase.getByRole('checkbox')).toBeChecked();
-  await purchase.getByRole('button', { name: 'Перенести', exact: true }).click();
-  await page.getByRole('button', { name: 'Перенести выбранное в холодильник' }).click();
-  await page.getByRole('button', { name: 'Подтвердить перенос' }).click();
+  await expect(page.getByText('Покупка добавлена в холодильник')).toBeVisible();
+  await expect(purchase).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/fridge');
   await expect(page.getByText(item.name, { exact: true }).first()).toBeVisible();

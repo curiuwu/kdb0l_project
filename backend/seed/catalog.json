@@ -57,6 +57,14 @@
       "name": "Прочее"
     }
   ],
+  "additionalIngredients": [
+    { "slug": "cod", "name": "Треска", "baseUnit": "g", "category": "fish", "aliases": ["филе трески"], "allergens": ["рыба"] },
+    { "slug": "pollock", "name": "Минтай", "baseUnit": "g", "category": "fish", "aliases": ["филе минтая"], "allergens": ["рыба"] },
+    { "slug": "hake", "name": "Хек", "baseUnit": "g", "category": "fish", "aliases": ["филе хека"], "allergens": ["рыба"] },
+    { "slug": "trout", "name": "Форель", "baseUnit": "g", "category": "fish", "aliases": ["филе форели"], "allergens": ["рыба"] },
+    { "slug": "mackerel", "name": "Скумбрия", "baseUnit": "g", "category": "fish", "aliases": ["макрель"], "allergens": ["рыба"] },
+    { "slug": "italian-herbs", "name": "Итальянские травы", "baseUnit": "g", "category": "spices", "aliases": ["смесь итальянских трав"], "flags": ["vegetarian", "vegan"] }
+  ],
   "ingredients": [
     {
       "slug": "potato",

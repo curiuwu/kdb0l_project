@@ -16,6 +16,16 @@ public sealed class TestSite : WebApplicationFactory<Program>
     public string AdminPassword { get; } = Password();
     public const string AdminEmail = "admin@fridgechef.test";
 
+    public async Task MarkLegacyPurchaseAsync(Guid id)
+    {
+        await using var db = new SqliteConnection($"Data Source={Path.Combine(_directory, "test.db")};Pooling=False");
+        await db.OpenAsync();
+        await using var command = db.CreateCommand();
+        command.CommandText = "UPDATE ShoppingListItems SET IsCompleted = 1 WHERE Id = $id";
+        command.Parameters.AddWithValue("$id", id);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -91,7 +101,7 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
     }
 
     [Fact]
-    public async Task FavoritesShoppingAndTransferPersistAndTransferCanBeRetried()
+    public async Task MarkingPurchaseAddsItToFridgeImmediatelyAndCanBeRetried()
     {
         using var account = await NewAccount();
         var recipeId = Id(await Omelette(account));
@@ -105,11 +115,13 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
         Assert.Equal(4, list.GetArrayLength());
         var purchasedEggs = list.EnumerateArray().Single(x => x.GetProperty("unit").GetString() == "pcs");
         Assert.Equal(3m, Amount(purchasedEggs));
-        var purchaseId = Id(list[0]);
+        var purchaseId = Id(purchasedEggs);
         await Mutate(account, HttpMethod.Put, $"/shopping-list/{purchaseId}", new { isCompleted = true }, HttpStatusCode.NoContent);
-        var transfer = new { itemIds = new[] { purchaseId }, confirmed = true };
-        await Mutate(account, HttpMethod.Post, "/shopping-list/transfer-to-fridge", transfer, HttpStatusCode.NoContent);
-        await Mutate(account, HttpMethod.Post, "/shopping-list/transfer-to-fridge", transfer, HttpStatusCode.NoContent);
+        var batch = Assert.Single((await Read(account, "/fridge")).EnumerateArray());
+        Assert.Equal(Id(purchasedEggs, "ingredientId"), Id(batch, "ingredientId"));
+        Assert.Equal(3m, Amount(batch));
+        Assert.DoesNotContain((await Read(account, "/shopping-list")).EnumerateArray(), item => Id(item) == purchaseId);
+        await Mutate(account, HttpMethod.Put, $"/shopping-list/{purchaseId}", new { isCompleted = true }, HttpStatusCode.NoContent);
         Assert.Single((await Read(account, "/fridge")).EnumerateArray());
     }
 
@@ -129,7 +141,7 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
         var purchase = (await Read(account, "/shopping-list")).EnumerateArray().Single(x => Id(x, "ingredientId") == eggId);
         var itemId = Id(purchase);
         Assert.Equal(Amount(eggs) + secondAmount - 1m, Amount(purchase));
-        await Mutate(account, HttpMethod.Put, $"/shopping-list/{itemId}", new { isCompleted = true }, HttpStatusCode.NoContent);
+        await site.MarkLegacyPurchaseAsync(itemId);
         var transfer = new { confirmed = true, items = new[] { new { itemId, quantity = 1m } } };
         await Mutate(account, HttpMethod.Post, "/shopping-list/transfer-to-fridge", transfer, HttpStatusCode.NoContent);
         await Mutate(account, HttpMethod.Post, "/shopping-list/transfer-to-fridge", transfer, HttpStatusCode.NoContent);
@@ -185,6 +197,99 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
         await Mutate(admin, HttpMethod.Post, "/auth/login", new { email = TestSite.AdminEmail, password = site.AdminPassword }, HttpStatusCode.NoContent);
         Assert.True((await admin.GetAsync($"{Api}/admin/dashboard")).IsSuccessStatusCode);
     }
+
+    [Fact]
+    public async Task FishSearchReturnsTheCategoryAndSubstitutionsDriveShoppingAndDeduction()
+    {
+        using var account = await NewAccount();
+        var fish = (await Read(account, $"/ingredients/search?query={Uri.EscapeDataString("рыба")}")).EnumerateArray().ToArray();
+        Assert.Equal(8, fish.Length);
+        Assert.Contains(fish, item => item.GetProperty("name").GetString() == "Треска");
+        Assert.All(fish, item => Assert.Equal("Рыба", item.GetProperty("category").GetString()));
+
+        var oliveOil = await FindIngredient(account, "Оливковое масло");
+        var vegetableOil = await FindIngredient(account, "Растительное масло");
+        var cod = await FindIngredient(account, "Треска");
+        var recipe = await FindRecipe(account, "Запечённая рыба с лимоном");
+        var recipeId = Id(recipe);
+        foreach (var item in recipe.GetProperty("ingredients").EnumerateArray().Where(item => !Bool(item, "isOptional")))
+        {
+            var originalId = Id(item, "ingredientId");
+            var replacementId = originalId == Id(oliveOil) ? Id(vegetableOil)
+                : item.GetProperty("name").GetString() == "Белая рыба" ? Id(cod)
+                : originalId;
+            await Mutate(account, HttpMethod.Post, "/fridge", new
+            {
+                ingredientId = replacementId, quantity = Amount(item), unit = item.GetProperty("unit").GetString()
+            }, HttpStatusCode.Created);
+        }
+
+        var match = await Json(await Mutate(account, HttpMethod.Post, $"/recipes/{recipeId}/match", new { }, HttpStatusCode.OK));
+        Assert.True(Bool(match, "canCook"));
+        var oil = match.GetProperty("ingredients").EnumerateArray().Single(item => Id(item, "ingredientId") == Id(oliveOil));
+        Assert.Equal(Id(vegetableOil), Id(oil.GetProperty("substitutions")[0], "ingredientId"));
+        await Mutate(account, HttpMethod.Post, "/shopping-list/from-recipes", new { recipeIds = new[] { recipeId } }, HttpStatusCode.NoContent);
+        Assert.Empty((await Read(account, "/shopping-list")).EnumerateArray());
+
+        await Mutate(account, HttpMethod.Post, $"/recipes/{recipeId}/cook",
+            new { servings = recipe.GetProperty("servings").GetInt32(), idempotencyKey = "fish-with-substitutions" }, HttpStatusCode.NoContent);
+        Assert.Empty((await Read(account, "/fridge")).EnumerateArray());
+        var cooked = Assert.Single((await Read(account, "/history")).EnumerateArray());
+        Assert.Contains(cooked.GetProperty("items").EnumerateArray(), item => Id(item, "ingredientId") == Id(vegetableOil));
+        Assert.Contains(cooked.GetProperty("items").EnumerateArray(), item => Id(item, "ingredientId") == Id(cod));
+    }
+
+    [Fact]
+    public async Task GuestMatchUsesDriedHerbsAtTheRightRatioAlongsideFreshBasil()
+    {
+        using var visitor = site.CreateClient();
+        var basil = await FindIngredient(visitor, "Базилик");
+        var herbs = await FindIngredient(visitor, "Итальянские травы");
+        var recipe = await FindRecipe(visitor, "Паста с томатным соусом");
+        var response = await Mutate(visitor, HttpMethod.Post, $"/recipes/{Id(recipe)}/match", new
+        {
+            items = new[]
+            {
+                new { ingredientId = Id(basil), quantity = 2m, unit = "g" },
+                new { ingredientId = Id(herbs), quantity = 1m, unit = "g" }
+            }
+        }, HttpStatusCode.OK);
+        var row = (await Json(response)).GetProperty("ingredients").EnumerateArray()
+            .Single(item => Id(item, "ingredientId") == Id(basil));
+        Assert.Equal(0m, row.GetProperty("missingQuantity").GetDecimal());
+        var substitute = Assert.Single(row.GetProperty("substitutions").EnumerateArray());
+        Assert.Equal(Id(herbs), Id(substitute, "ingredientId"));
+        Assert.Equal(1m, Amount(substitute));
+    }
+
+    [Fact]
+    public async Task CatalogEditorCanEditCatalogAndCannotManageAccounts()
+    {
+        using var roleSite = new TestSite();
+        using var editor = roleSite.CreateClient();
+        using var admin = roleSite.CreateClient();
+        var email = $"editor-{Guid.NewGuid():N}@test.local";
+        var password = TestSite.Password();
+        var account = await Json(await Mutate(editor, HttpMethod.Post, "/auth/register",
+            new { displayName = "Редактор", email, password, confirmPassword = password }, HttpStatusCode.Created));
+        var id = Id(account);
+        await Mutate(admin, HttpMethod.Post, "/auth/login", new { email = TestSite.AdminEmail, password = roleSite.AdminPassword }, HttpStatusCode.NoContent);
+        await Mutate(admin, HttpMethod.Put, $"/admin/users/{id}/role", new { role = "CatalogEditor" }, HttpStatusCode.NoContent);
+        await Mutate(editor, HttpMethod.Post, "/auth/login", new { email, password }, HttpStatusCode.NoContent);
+        Assert.Contains((await Read(editor, "/auth/me")).GetProperty("roles").EnumerateArray(), role => role.GetString() == "CatalogEditor");
+        await Mutate(editor, HttpMethod.Post, "/admin/ingredient-categories",
+            new { name = $"Редакторская категория {Guid.NewGuid():N}" }, HttpStatusCode.Created);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync($"{Api}/admin/users")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync($"{Api}/admin/dashboard")).StatusCode);
+        await Mutate(editor, HttpMethod.Put, $"/admin/users/{id}/role", new { role = "Admin" }, HttpStatusCode.Forbidden);
+        await Mutate(admin, HttpMethod.Put, $"/admin/users/{id}/role", new { role = "User" }, HttpStatusCode.NoContent);
+        var access = await editor.GetAsync($"{Api}/admin/ingredients");
+        Assert.Contains(access.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
+    }
+
+    private static async Task<JsonElement> FindIngredient(HttpClient client, string name) =>
+        (await Read(client, $"/ingredients/search?query={Uri.EscapeDataString(name)}"))
+            .EnumerateArray().Single(item => item.GetProperty("name").GetString() == name);
 
     private async Task<HttpClient> NewAccount()
     {

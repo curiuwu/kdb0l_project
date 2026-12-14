@@ -12,7 +12,9 @@ public record RecipeIngredientDto(
     decimal AvailableQuantity = 0, decimal MissingQuantity = 0)
 {
     public decimal RequiredQuantity => Quantity;
+    public IReadOnlyList<RecipeSubstitutionDto>? Substitutions { get; init; }
 }
+public record RecipeSubstitutionDto(Guid IngredientId, string Name, decimal Quantity, string Unit);
 public record RecipeStepDto(int Number, string Instruction, int? DurationSeconds);
 public record RecipeDto(Guid Id, string Title, string Description, string? ImageUrl, string Category, string Cuisine,
     int CookingTimeMinutes, string Difficulty, int Servings, decimal? MatchPercentage = null, bool? CanCook = null,
@@ -37,7 +39,8 @@ public record RecipeDto(Guid Id, string Title, string Description, string? Image
 public record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
 public record PreviewFridgeItem(Guid IngredientId, decimal Quantity, string Unit, DateOnly? ExpirationDate);
 public record RecommendationPreviewRequest(IReadOnlyList<PreviewFridgeItem> Items, int? Servings, string? TimeZone = null);
-public record RecipeMatchRequest(int? Servings, IReadOnlyList<PreviewFridgeItem>? Items = null, string? TimeZone = null);
+public record RecipeMatchRequest(int? Servings, IReadOnlyList<PreviewFridgeItem>? Items = null, string? TimeZone = null,
+    IReadOnlyList<Guid>? OptionalIngredientIds = null);
 public record CookRequest([Range(1, 100)] int Servings, [Required, StringLength(120)] string IdempotencyKey,
     bool Deduct = true, IReadOnlyList<Guid>? OptionalIngredientIds = null);
 public record ShoppingItemRequest(Guid IngredientId, decimal Quantity, [Required] string Unit);

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Security.Claims;
@@ -11,7 +12,7 @@ public static class AdminEndpoints
 {
     public static void MapAdminEndpoints(this RouteGroupBuilder api)
     {
-        var admin = api.MapGroup("/admin").RequireAuthorization(policy => policy.RequireRole("Admin"));
+        var admin = api.MapGroup("/admin").RequireAuthorization(policy => policy.RequireRole(AdminRoles.Admin, AdminRoles.Editor));
 
         admin.MapGet("/dashboard", async (FridgeChefDbContext db, CancellationToken ct) => Results.Ok(new AdminDashboardDto(
             await db.Users.CountAsync(ct),
@@ -19,7 +20,8 @@ public static class AdminEndpoints
             await db.Recipes.CountAsync(ct),
             await db.Recipes.CountAsync(recipe => recipe.IsPublished, ct),
             await db.Ingredients.CountAsync(ingredient => ingredient.IsActive, ct),
-            await db.CookingHistory.CountAsync(ct))));
+            await db.CookingHistory.CountAsync(ct))))
+            .RequireAuthorization(policy => policy.RequireRole(AdminRoles.Admin));
 
         admin.MapGet("/users", async (string? search, int? page, int? pageSize, FridgeChefDbContext db, CancellationToken ct) =>
         {
@@ -33,26 +35,36 @@ public static class AdminEndpoints
             var current = Math.Clamp(page.GetValueOrDefault(1), 1, 1_000_000);
             var total = await query.CountAsync(ct);
             var users = await query.OrderBy(user => user.Email).Skip((current - 1) * size).Take(size)
-                .Select(user => new AdminUserDto(user.Id, user.DisplayName, user.Email ?? "", user.IsDisabled))
+                .Select(user => new { user.Id, user.DisplayName, user.Email, user.IsDisabled })
                 .ToListAsync(ct);
-            return Results.Ok(new PagedResult<AdminUserDto>(users, total, current, size));
-        });
+            var roles = await AdminRoles.ForUsersAsync(db, users.Select(user => user.Id).ToArray(), ct);
+            return Results.Ok(new PagedResult<AdminUserDto>(users.Select(user => new AdminUserDto(
+                user.Id, user.DisplayName, user.Email ?? "", user.IsDisabled, roles[user.Id].ToArray())).ToList(),
+                total, current, size));
+        }).RequireAuthorization(policy => policy.RequireRole(AdminRoles.Admin));
 
-        admin.MapPatch("/users/{id:guid}/status", async (Guid id, AdminUserStatusRequest request, ClaimsPrincipal principal, FridgeChefDbContext db, CancellationToken ct) =>
+        admin.MapPut("/users/{id:guid}/role", AdminRoles.UpdateAsync)
+            .RequireAuthorization(policy => policy.RequireRole(AdminRoles.Admin));
+
+        admin.MapPatch("/users/{id:guid}/status", async (Guid id, AdminUserStatusRequest request, ClaimsPrincipal principal,
+            FridgeChefDbContext db, UserManager<ApplicationUser> users, CancellationToken ct) =>
         {
-            if (request.IsDisabled && id == EndpointMappings.UserId(principal))
+            var actorId = EndpointMappings.UserId(principal);
+            if (request.IsDisabled && id == actorId)
                 throw new ArgumentException("Администратор не может отключить собственную учётную запись.");
+            await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            var actor = await db.Users.FindAsync([actorId], ct);
+            if (actor is null || actor.IsDisabled || !await users.IsInRoleAsync(actor, AdminRoles.Admin)) return Results.Forbid();
             var user = await db.Users.FindAsync([id], ct) ?? throw new KeyNotFoundException("Пользователь не найден.");
             user.IsDisabled = request.IsDisabled;
-            user.SecurityStamp = Guid.NewGuid().ToString("N");
-            await db.SaveChangesAsync(ct);
+            AdminRoles.EnsureUpdated(await users.UpdateSecurityStampAsync(user));
+            await tx.CommitAsync(ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization(policy => policy.RequireRole(AdminRoles.Admin));
 
         admin.MapGet("/ingredients", async (FridgeChefDbContext db, CancellationToken ct) =>
         {
-            var ingredients = await db.Ingredients.AsNoTracking().AsSplitQuery().Include(ingredient => ingredient.Category)
-                .Include(ingredient => ingredient.Aliases).Include(ingredient => ingredient.Allergens)
+            var ingredients = await db.Ingredients.AsNoTracking().Include(ingredient => ingredient.Category)
                 .OrderBy(ingredient => ingredient.Name).ToListAsync(ct);
             return Results.Ok(ingredients.Select(ToIngredientDto));
         });
@@ -62,14 +74,13 @@ public static class AdminEndpoints
             var ingredient = await CreateIngredientAsync(request, db, ct);
             await db.SaveChangesAsync(ct);
             await db.Entry(ingredient).Reference(item => item.Category).LoadAsync(ct);
-            await db.Entry(ingredient).Collection(item => item.Aliases).LoadAsync(ct);
             return Results.Created($"/api/v1/admin/ingredients/{ingredient.Id}", ToIngredientDto(ingredient));
         });
 
         admin.MapPut("/ingredients/{id:guid}", async (Guid id, AdminIngredientUpsertRequest request, FridgeChefDbContext db, CancellationToken ct) =>
         {
             await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-            var ingredient = await db.Ingredients.Include(item => item.Aliases).Include(item => item.Allergens).FirstOrDefaultAsync(item => item.Id == id, ct)
+            var ingredient = await db.Ingredients.FirstOrDefaultAsync(item => item.Id == id, ct)
                 ?? throw new KeyNotFoundException("Ингредиент не найден.");
             if (UnitConversion.Parse(request.BaseUnit) != ingredient.BaseUnit
                 && (await db.FridgeItems.AnyAsync(x => x.IngredientId == id, ct)
@@ -78,12 +89,8 @@ public static class AdminEndpoints
                 throw new ArgumentException("Единицу измерения ингредиента с существующими записями изменить нельзя.");
             var category = await CategoryAsync(request.CategorySlug, db, ct);
             ApplyIngredient(ingredient, request, category);
-            var aliases = CreateAliases(ingredient, request.Aliases);
-            var allergens = CreateAllergens(ingredient, request.Allergens);
-            db.IngredientAliases.RemoveRange(ingredient.Aliases.Where(x => aliases.All(y => y.NormalizedAlias != x.NormalizedAlias)));
-            db.IngredientAllergens.RemoveRange(ingredient.Allergens.Where(x => allergens.All(y => y.Name != x.Name)));
-            db.IngredientAliases.AddRange(aliases.Where(x => ingredient.Aliases.All(y => y.NormalizedAlias != x.NormalizedAlias)).ToArray());
-            db.IngredientAllergens.AddRange(allergens.Where(x => ingredient.Allergens.All(y => y.Name != x.Name)).ToArray());
+            ingredient.Aliases = CreateAliases(request.Aliases);
+            ingredient.Allergens = CreateAllergens(request.Allergens);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             await db.Entry(ingredient).Reference(item => item.Category).LoadAsync(ct);
@@ -182,8 +189,8 @@ public static class AdminEndpoints
     {
         var ingredient = new Ingredient();
         ApplyIngredient(ingredient, request, await CategoryAsync(request.CategorySlug, db, ct));
-        ingredient.Aliases = CreateAliases(ingredient, request.Aliases);
-        ingredient.Allergens = CreateAllergens(ingredient, request.Allergens);
+        ingredient.Aliases = CreateAliases(request.Aliases);
+        ingredient.Allergens = CreateAllergens(request.Allergens);
         db.Ingredients.Add(ingredient);
         return ingredient;
     }
@@ -202,11 +209,11 @@ public static class AdminEndpoints
         if (ingredient.IsVegan) ingredient.IsVegetarian = true;
     }
 
-    private static List<IngredientAlias> CreateAliases(Ingredient ingredient, IReadOnlyList<string>? aliases) => (aliases ?? [])
-        .Where(alias => !string.IsNullOrWhiteSpace(alias)).Select(alias => new IngredientAlias { Ingredient = ingredient, Alias = alias.Trim(), NormalizedAlias = UnitConversion.Normalize(alias) })
+    private static List<IngredientAlias> CreateAliases(IReadOnlyList<string>? aliases) => (aliases ?? [])
+        .Where(alias => !string.IsNullOrWhiteSpace(alias)).Select(alias => new IngredientAlias { Alias = alias.Trim(), NormalizedAlias = UnitConversion.Normalize(alias) })
         .GroupBy(alias => alias.NormalizedAlias).Select(group => group.First()).ToList();
-    private static List<IngredientAllergen> CreateAllergens(Ingredient ingredient, IReadOnlyList<string>? allergens) => (allergens ?? [])
-        .Where(allergen => !string.IsNullOrWhiteSpace(allergen)).Select(allergen => new IngredientAllergen { Ingredient = ingredient, Name = UnitConversion.Normalize(allergen) })
+    private static List<IngredientAllergen> CreateAllergens(IReadOnlyList<string>? allergens) => (allergens ?? [])
+        .Where(allergen => !string.IsNullOrWhiteSpace(allergen)).Select(allergen => new IngredientAllergen { Name = UnitConversion.Normalize(allergen) })
         .GroupBy(allergen => allergen.Name).Select(group => group.First()).ToList();
 
     private static async Task<IngredientCategory> CategoryAsync(string slug, FridgeChefDbContext db, CancellationToken ct) =>
@@ -252,7 +259,7 @@ public static class AdminEndpoints
 }
 
 public record AdminDashboardDto(int Users, int DisabledUsers, int Recipes, int PublishedRecipes, int ActiveIngredients, int CookedMeals);
-public record AdminUserDto(Guid Id, string DisplayName, string Email, bool IsDisabled);
+public record AdminUserDto(Guid Id, string DisplayName, string Email, bool IsDisabled, IReadOnlyList<string> Roles);
 public record AdminUserStatusRequest(bool IsDisabled);
 public record AdminIngredientUpsertRequest(string Name, string? Slug, string CategorySlug, string BaseUnit, bool IsActive = true, IReadOnlyList<string>? Aliases = null, string? ImageUrl = null, bool IsVegetarian = false, bool IsVegan = false, IReadOnlyList<string>? Allergens = null);
 public record AdminIngredientDto(Guid Id, string Name, string Slug, Guid CategoryId, string Category, string BaseUnit, bool IsActive, string? ImageUrl, bool IsVegetarian, bool IsVegan, IReadOnlyList<string> Aliases, IReadOnlyList<string> Allergens);

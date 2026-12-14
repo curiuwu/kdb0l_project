@@ -39,11 +39,13 @@ export default function Fridge() {
   const [sort, setSort] = useState('expiry');
   const fridge = useQuery({ queryKey: ['fridge'], queryFn: client.fridge, enabled: !!session });
   const items = session ? fridge.data ?? [] : guest.map(item => ({ ...item, status: localStatus(item.expirationDate) }));
-  const search = (params.get('q') ?? '').toLocaleLowerCase('ru').trim();
+  const normalize = (value: string) => value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
+  const search = normalize(params.get('q') ?? '');
   const filterExpiring = params.get('filter') === 'expiring';
   const categories = [...new Set(items.map(item => item.category))].sort((a, b) => a.localeCompare(b, 'ru'));
   const visible = items.filter(item => (!filterExpiring || ['Soon', 'TodayOrTomorrow'].includes(item.status))
-    && (!category || item.category === category) && item.name.toLocaleLowerCase('ru').includes(search)).sort((a, b) => {
+    && (!category || item.category === category)
+    && (normalize(item.name).includes(search) || normalize(item.category).includes(search))).sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name, 'ru');
       if (sort === 'added') return b.createdAt.localeCompare(a.createdAt);
       return (a.expirationDate ?? '9999').localeCompare(b.expirationDate ?? '9999');

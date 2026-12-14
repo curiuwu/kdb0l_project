@@ -11,8 +11,16 @@
 | Рекомендации | `/recommendations`, `/recommendations/preview` |
 | Покупки | `/shopping-list`, `/shopping-list/{id}`, `/shopping-list/from-recipes`, `/shopping-list/completed`, `/shopping-list/transfer-to-fridge` |
 | Пользователь | `/favorites`, `/favorites/{recipeId}`, `/history`, `/preferences` |
-| Администратор | `/admin/dashboard`, `/admin/users`, `/admin/users/{id}/status`, `/admin/ingredients`, `/admin/recipes` |
+| Управление | `/admin/dashboard`, `/admin/users`, `/admin/users/{id}/status`, `/admin/users/{id}/role`, `/admin/ingredients`, `/admin/recipes` |
 
 Клиент хранит сессию в HttpOnly cookie. Перед запросами записи он получает токен `GET /auth/csrf`, передаёт возвращённое поле `token` в заголовке `X-CSRF-TOKEN` и оставляет включённую передачу cookie. Новый токен нужен при смене состояния аутентификации. При приготовлении ключ идемпотентности позволяет безопасно повторить тот же запрос.
 
 Формат даты срока годности — `YYYY-MM-DD`. Единицы измерения в запросах — `g`, `kg`, `ml`, `l`, `pcs`. Для отображения количеств из ответа используйте базовые `g`, `ml`, `pcs`.
+
+Поиск ингредиентов учитывает название, синонимы и категорию. Запрос `GET /ingredients/search?query=рыба` возвращает активные продукты из категории «Рыба».
+
+`PUT /shopping-list/{id}` с телом `{"isCompleted":true}` в одной транзакции добавляет партию в холодильник без даты срока годности и удаляет позицию из покупок. Повтор запроса не создаёт вторую партию. Для покупок, отмеченных до обновления, доступен прежний пакетный перенос.
+
+В ответе подбора поле `ingredients[].substitutions` перечисляет фактически подобранные замены с полями `ingredientId`, `name`, `quantity` и `unit`. В запросе `POST /recipes/{id}/match` можно передать `optionalIngredientIds` для расчёта выбранных необязательных ингредиентов.
+
+Роль `User` открывает личные функции. `CatalogEditor` дополнительно управляет ингредиентами, рецептами и категориями. `Admin` также видит показатели и управляет пользователями. `GET /admin/users` возвращает массив `roles` для каждого пользователя. Администратор назначает роль через `PUT /admin/users/{id}/role` с телом `{"role":"CatalogEditor"}` и изменяет статус через `PATCH /admin/users/{id}/status`.

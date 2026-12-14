@@ -3,7 +3,11 @@ import axios from 'axios';
 export type Unit = 'g' | 'kg' | 'ml' | 'l' | 'pcs';
 export type Ingredient = { id: string; name: string; category: string; baseUnit: Unit; imageUrl?: string };
 export type FridgeItem = { id: string; ingredientId: string; name: string; category: string; quantity: number; unit: Unit; expirationDate?: string; createdAt: string; status: string };
-export type RecipeIngredient = { ingredientId: string; name: string; quantity: number; unit: Unit; isOptional: boolean; availableQuantity?: number; missingQuantity?: number };
+export type RecipeIngredient = {
+  ingredientId: string; name: string; quantity: number; unit: Unit; isOptional: boolean;
+  availableQuantity?: number; missingQuantity?: number;
+  substitutions?: Array<{ ingredientId: string; name: string; quantity: number; unit: Unit }>;
+};
 export type RecipeStep = { number: number; instruction: string; durationSeconds?: number };
 export type Recipe = {
   id: string; recipeId?: string; title: string; description: string; shortDescription?: string; imageUrl?: string;
@@ -72,5 +76,6 @@ export const client = {
   get: <T>(url: string, params?: Record<string, unknown>) => api.get<T>(url, { params }).then(r => r.data),
   post: <T>(url: string, data?: unknown) => state<T>('post', url, data),
   put: <T>(url: string, data?: unknown) => state<T>('put', url, data),
+  patch: <T>(url: string, data?: unknown) => state<T>('patch', url, data),
   del: <T>(url: string) => state<T>('delete', url),
 };

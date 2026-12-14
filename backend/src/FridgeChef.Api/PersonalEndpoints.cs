@@ -77,16 +77,28 @@ public static class PersonalEndpoints
 
         authenticated.MapPut("/shopping-list/{id:guid}", async (Guid id, ShoppingListUpdateRequest request, ClaimsPrincipal principal, FridgeChefDbContext db, CancellationToken ct) =>
         {
+            var userId = EndpointMappings.UserId(principal);
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             var item = await db.ShoppingListItems.Include(shopping => shopping.Ingredient)
-                .FirstOrDefaultAsync(shopping => shopping.Id == id && shopping.UserId == EndpointMappings.UserId(principal), ct)
-                ?? throw new KeyNotFoundException("Позиция списка покупок не найдена.");
+                .FirstOrDefaultAsync(shopping => shopping.Id == id && shopping.UserId == userId, ct);
+            if (item is null)
+            {
+                if (request.IsCompleted == true) return Results.NoContent();
+                throw new KeyNotFoundException("Позиция списка покупок не найдена.");
+            }
             if (request.Quantity is not null)
             {
                 item.Quantity = UnitConversion.ValidatedAmount(request.Quantity.Value,
                     request.Unit ?? UnitConversion.Display(item.Unit), item.Unit);
             }
-            if (request.IsCompleted is not null) item.IsCompleted = request.IsCompleted.Value;
+            if (request.IsCompleted == true)
+            {
+                db.FridgeItems.Add(new FridgeItem { UserId = userId, IngredientId = item.IngredientId, Quantity = item.Quantity });
+                db.ShoppingListItems.Remove(item);
+            }
+            else if (request.IsCompleted == false) item.IsCompleted = false;
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
             return Results.NoContent();
         });
 
@@ -122,22 +134,25 @@ public static class PersonalEndpoints
                     .Select(ingredient => new
                     {
                         ingredient.IngredientId,
+                        ingredient.Ingredient,
                         Quantity = RecommendationService.Scale(ingredient.Quantity, request.ServingsFor(recipe.Id, recipe.Servings), recipe.Servings)
                     }))
                 .GroupBy(item => item.IngredientId)
-                .ToDictionary(group => group.Key, group => group.Sum(item => item.Quantity));
-            var localToday = await EndpointMappings.FridgeDateAsync(db, userId, ct);
-            var available = await db.FridgeItems.Where(item => item.UserId == userId && needed.Keys.Contains(item.IngredientId))
+                .OrderBy(group => group.Key)
+                .Select(group => new IngredientDemand(group.First().Ingredient, group.Sum(item => item.Quantity)));
+            var preferences = await db.Preferences.AsNoTracking().SingleOrDefaultAsync(item => item.UserId == userId, ct);
+            var localToday = EndpointMappings.LocalDate(preferences?.TimeZone);
+            var stock = await db.FridgeItems.AsNoTracking().Where(item => item.UserId == userId)
                 .Where(item => item.ExpirationDate == null || item.ExpirationDate >= localToday)
-                .GroupBy(item => item.IngredientId).Select(group => new { IngredientId = group.Key, Quantity = group.Sum(item => item.Quantity) })
-                .ToDictionaryAsync(item => item.IngredientId, item => item.Quantity, ct);
+                .Select(item => new { item.IngredientId, item.Quantity, item.ExpirationDate }).ToListAsync(ct);
+            var available = IngredientAllocator.CombineStock(stock.Select(item =>
+                (item.IngredientId, item.Quantity, item.ExpirationDate)), localToday);
+            var substitutes = await IngredientAllocator.LoadSubstitutesAsync(db, available, ct);
+            var plan = IngredientAllocator.Plan(needed, available, substitutes, RecommendationService.AllowedFor(preferences));
 
-            foreach (var (ingredientId, quantity) in needed)
-            {
-                var missing = quantity - available.GetValueOrDefault(ingredientId);
-                if (missing > 0)
-                    await AddOrMergeShoppingItemAsync(ingredientId, Math.Ceiling(missing * 1000m) / 1000m, null, false, userId, db, ct);
-            }
+            foreach (var row in plan.Where(row => row.Missing > 0m))
+                await AddOrMergeShoppingItemAsync(row.Demand.Ingredient.Id, Math.Ceiling(row.Missing * 1000m) / 1000m,
+                    null, false, userId, db, ct);
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return Results.NoContent();
@@ -175,7 +190,7 @@ public static class PersonalEndpoints
         authenticated.MapGet("/history", async (ClaimsPrincipal principal, FridgeChefDbContext db, CancellationToken ct) =>
         {
             var userId = EndpointMappings.UserId(principal);
-            var history = await db.CookingHistory.Where(item => item.UserId == userId).Include(item => item.Items).ToListAsync(ct);
+            var history = await db.CookingHistory.Where(item => item.UserId == userId).ToListAsync(ct);
             return Results.Ok(history.OrderByDescending(item => item.CookedAt).ThenBy(item => item.Id).Select(item => new CookingHistoryDto(item.Id, item.RecipeId, item.RecipeTitle, item.Servings, item.CookedAt, item.ProductsDeducted,
                 item.Items.Select(snapshot => new CookingHistoryItemDto(snapshot.IngredientId, snapshot.IngredientName, snapshot.Quantity, UnitConversion.Display(snapshot.Unit))).ToList())));
         });
@@ -185,8 +200,6 @@ public static class PersonalEndpoints
             var userId = EndpointMappings.UserId(principal);
             var preferences = await db.Preferences.FirstOrDefaultAsync(preference => preference.UserId == userId, ct);
             if (preferences is null) return Results.Ok(new PreferencesDto(null, false, false, false, "Europe/Moscow", [], [], []));
-            await db.Entry(preferences).Collection(item => item.ExcludedIngredients).LoadAsync(ct);
-            await db.Entry(preferences).Collection(item => item.Allergens).LoadAsync(ct);
             return Results.Ok(ToPreferencesDto(preferences));
         });
 
@@ -202,7 +215,10 @@ public static class PersonalEndpoints
             if (excludedIds.Length != 0 && await db.Ingredients.CountAsync(ingredient => excludedIds.Contains(ingredient.Id), ct) != excludedIds.Length)
                 throw new ArgumentException("Указан несуществующий исключённый ингредиент.");
             var allergenIds = request.AllergenIds?.Distinct().ToArray() ?? [];
-            var selectedAllergens = allergenIds.Length == 0 ? new List<IngredientAllergen>() : await db.IngredientAllergens.Where(allergen => allergenIds.Contains(allergen.Id)).ToListAsync(ct);
+            var selectedAllergens = allergenIds.Length == 0 ? new List<IngredientAllergen>()
+                : (await db.Ingredients.AsNoTracking().Select(ingredient => ingredient.AllergensJson).ToListAsync(ct))
+                    .SelectMany(json => JsonSerializer.Deserialize<List<IngredientAllergen>>(json) ?? [])
+                    .Where(allergen => allergenIds.Contains(allergen.Id)).ToList();
             if (selectedAllergens.Count != allergenIds.Length) throw new ArgumentException("Указан несуществующий аллерген.");
             var allergens = selectedAllergens.Select(allergen => allergen.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var userId = EndpointMappings.UserId(principal);
@@ -218,10 +234,8 @@ public static class PersonalEndpoints
             preferences.Vegan = request.Vegan;
             preferences.TimeZone = zone;
             preferences.PreferredCategoryIds = JsonSerializer.Serialize(categoryIds);
-            db.UserExcludedIngredients.RemoveRange(await db.UserExcludedIngredients.Where(item => item.UserPreferencesId == preferences.Id).ToListAsync(ct));
-            db.UserAllergens.RemoveRange(await db.UserAllergens.Where(item => item.UserPreferencesId == preferences.Id).ToListAsync(ct));
-            preferences.ExcludedIngredients = excludedIds.Select(ingredientId => new UserExcludedIngredient { UserPreferences = preferences, IngredientId = ingredientId }).ToList();
-            preferences.Allergens = allergens.Select(name => new UserAllergen { UserPreferences = preferences, Name = name }).ToList();
+            preferences.ExcludedIngredients = excludedIds.Select(ingredientId => new UserExcludedIngredient { IngredientId = ingredientId }).ToList();
+            preferences.Allergens = allergens.Select(name => new UserAllergen { Name = name }).ToList();
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });

@@ -1,3 +1,7 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace FridgeChef.Api;
 
 public enum BaseUnit { G, Ml, Pcs }
@@ -25,15 +29,23 @@ public sealed class Ingredient
     public bool IsVegetarian { get; set; } = true;
     public bool IsVegan { get; set; } = true;
     public bool IsActive { get; set; } = true;
-    public List<IngredientAlias> Aliases { get; set; } = [];
-    public List<IngredientAllergen> Allergens { get; set; } = [];
+    public string AliasesJson { get; set; } = "[]";
+    public string AllergensJson { get; set; } = "[]";
+    [NotMapped] public List<IngredientAlias> Aliases
+    {
+        get => JsonSerializer.Deserialize<List<IngredientAlias>>(AliasesJson) ?? [];
+        set => AliasesJson = JsonSerializer.Serialize(value);
+    }
+    [NotMapped] public List<IngredientAllergen> Allergens
+    {
+        get => JsonSerializer.Deserialize<List<IngredientAllergen>>(AllergensJson) ?? [];
+        set => AllergensJson = JsonSerializer.Serialize(value);
+    }
 }
 
 public sealed class IngredientAlias
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid IngredientId { get; set; }
-    public Ingredient Ingredient { get; set; } = null!;
     public string Alias { get; set; } = "";
     public string NormalizedAlias { get; set; } = "";
 }
@@ -41,8 +53,6 @@ public sealed class IngredientAlias
 public sealed class IngredientAllergen
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid IngredientId { get; set; }
-    public Ingredient Ingredient { get; set; } = null!;
     public string Name { get; set; } = "";
 }
 
@@ -139,23 +149,32 @@ public sealed class UserPreferences
     public bool Vegan { get; set; }
     public string? PreferredCategoryIds { get; set; }
     public string TimeZone { get; set; } = "Europe/Moscow";
-    public List<UserExcludedIngredient> ExcludedIngredients { get; set; } = [];
-    public List<UserAllergen> Allergens { get; set; } = [];
+    public string ExcludedIngredientIdsJson { get; set; } = "[]";
+    public string AllergensJson { get; set; } = "[]";
+    [NotMapped] public List<UserExcludedIngredient> ExcludedIngredients
+    {
+        get => (JsonSerializer.Deserialize<List<Guid>>(ExcludedIngredientIdsJson) ?? [])
+            .Select(id => new UserExcludedIngredient { UserPreferencesId = Id, IngredientId = id }).ToList();
+        set => ExcludedIngredientIdsJson = JsonSerializer.Serialize(value.Select(x => x.IngredientId));
+    }
+    [NotMapped] public List<UserAllergen> Allergens
+    {
+        get => (JsonSerializer.Deserialize<List<string>>(AllergensJson) ?? [])
+            .Select(name => new UserAllergen { UserPreferencesId = Id, Name = name }).ToList();
+        set => AllergensJson = JsonSerializer.Serialize(value.Select(x => x.Name));
+    }
 }
 
 public sealed class UserExcludedIngredient
 {
     public Guid UserPreferencesId { get; set; }
-    public UserPreferences UserPreferences { get; set; } = null!;
     public Guid IngredientId { get; set; }
-    public Ingredient Ingredient { get; set; } = null!;
 }
 
 public sealed class UserAllergen
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid UserPreferencesId { get; set; }
-    public UserPreferences UserPreferences { get; set; } = null!;
     public string Name { get; set; } = "";
 }
 
@@ -170,16 +189,20 @@ public sealed class CookingHistory
     public DateTimeOffset CookedAt { get; set; } = DateTimeOffset.UtcNow;
     public bool ProductsDeducted { get; set; }
     public string IdempotencyKey { get; set; } = "";
-    public List<CookingHistoryItem> Items { get; set; } = [];
+    public string ItemsJson { get; set; } = "[]";
+    [NotMapped] public List<CookingHistoryItem> Items
+    {
+        get => JsonSerializer.Deserialize<List<CookingHistoryItem>>(ItemsJson) ?? [];
+        set => ItemsJson = JsonSerializer.Serialize(value);
+    }
 }
 
 public sealed class CookingHistoryItem
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid CookingHistoryId { get; set; }
-    public CookingHistory CookingHistory { get; set; } = null!;
     public Guid IngredientId { get; set; }
     public string IngredientName { get; set; } = "";
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public decimal Quantity { get; set; }
     public BaseUnit Unit { get; set; }
 }

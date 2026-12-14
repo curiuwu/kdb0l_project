@@ -66,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <div className="workspace-nav-group">
         <p>Личное</p><nav className="workspace-nav" aria-label="Личное меню"><NavItems links={personalLinks}/>
-          {session?.roles.includes('Admin') && <NavLink to="/admin"><Settings size={19}/><span>Администрирование</span></NavLink>}
+          {session?.roles.some(role => role === 'Admin' || role === 'CatalogEditor') && <NavLink to="/admin"><Settings size={19}/><span>Администрирование</span></NavLink>}
         </nav>
       </div>
       <div className="workspace-note"><Leaf size={18}/><strong>Готовьте без отходов</strong><span>Вкусные идеи из того, что уже есть дома.</span></div>
@@ -85,6 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {session ? <details className="workspace-user">
             <summary aria-label="Меню профиля"><span className="workspace-avatar">{session.displayName.trim()[0]?.toLocaleUpperCase('ru') ?? 'С'}</span><strong>{session.displayName}</strong></summary>
             <div className="workspace-user-panel"><Link to="/profile"><UserRound size={17}/> Профиль</Link>
+              {session.roles.some(role => role === 'Admin' || role === 'CatalogEditor') && <Link to="/admin"><Settings size={17}/> Администрирование</Link>}
               <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}><LogOut size={17}/> Выйти</button>
               {logout.error && <p role="alert">{messageOf(logout.error)}</p>}</div>
           </details> : <Link className="button small" to="/login"><LogIn size={17}/> Войти</Link>}

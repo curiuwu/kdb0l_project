@@ -29,9 +29,34 @@ builder.Services.AddDbContext<FridgeChefDbContext>((services, options) =>
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(source))!);
     options.UseSqlite(connection);
 });
-builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(o => { o.User.RequireUniqueEmail = true; o.Password.RequiredLength = 8; o.Lockout.MaxFailedAccessAttempts = 5; o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15); }).AddEntityFrameworkStores<FridgeChefDbContext>().AddDefaultTokenProviders(); builder.Services.AddScoped<SeedService>();
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 8;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+}).AddEntityFrameworkStores<FridgeChefDbContext>().AddClaimsPrincipalFactory<LocalClaimsPrincipalFactory>();
+builder.Services.AddScoped<SeedService>();
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
-builder.Services.ConfigureApplicationCookie(o => { o.Cookie.Name = "fridgechef.auth"; o.Cookie.HttpOnly = true; o.Cookie.SameSite = SameSiteMode.Lax; o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always; o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; }; o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; }; o.Events.OnValidatePrincipal = async c => { var manager = c.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>(); var user = await manager.GetUserAsync(c.Principal!); if (user is null || user.IsDisabled) { c.RejectPrincipal(); await c.HttpContext.SignOutAsync(); } }; });
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "fridgechef.auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    options.Events.OnRedirectToLogin = context => { context.Response.StatusCode = 401; return Task.CompletedTask; };
+    options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        if (context.Principal is null) return;
+        var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await users.GetUserAsync(context.Principal);
+        if (user is { IsDisabled: false }) return;
+        context.RejectPrincipal();
+        await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+    };
+});
 builder.Services.AddAntiforgery(o => { o.HeaderName = "X-CSRF-TOKEN"; o.Cookie.Name = "fridgechef.csrf"; }); builder.Services.AddAuthorization(); builder.Services.AddScoped<IRecommendationService, RecommendationService>(); builder.Services.AddValidation();
 builder.Services.Configure<ForwardedHeadersOptions>(o => { o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto; });
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod().AllowCredentials())); builder.Services.AddOpenApi(); builder.Services.AddSwaggerGen(); builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.OnRejected = async (context, _) => await Results.Problem(statusCode: 429, title: "Слишком много запросов.").ExecuteAsync(context.HttpContext); o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })); });
@@ -42,7 +67,20 @@ app.Use(async (context, next) => { if (context.Request.Path.StartsWithSegments("
 app.MapGet("/health", async (FridgeChefDbContext db, CancellationToken ct) => await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "Healthy" }) : Results.Problem(statusCode: 503, title: "База данных недоступна.")).AllowAnonymous(); if (app.Environment.IsDevelopment()) app.MapOpenApi();
 var api = app.MapGroup("/api/v1");
 api.MapGet("/auth/csrf", (IAntiforgery xsrf, HttpContext c) => { var tokens = xsrf.GetAndStoreTokens(c); return Results.Ok(new { token = tokens.RequestToken }); }).AllowAnonymous();
-api.MapPost("/auth/register", async (RegisterRequest r, UserManager<ApplicationUser> users) => { if (r.Password != r.ConfirmPassword) return Results.ValidationProblem(new Dictionary<string, string[]> { ["confirmPassword"] = ["Пароли не совпадают."] }); var u = new ApplicationUser { UserName = r.Email, Email = r.Email, DisplayName = r.DisplayName }; var result = await users.CreateAsync(u, r.Password); if (!result.Succeeded) return Results.ValidationProblem(result.Errors.GroupBy(x => x.Code).ToDictionary(x => x.Key, x => x.Select(e => e.Description).ToArray())); await users.AddToRoleAsync(u, "User"); return Results.Created("/api/v1/auth/me", new { id = u.Id, displayName = u.DisplayName, email = u.Email }); }).AllowAnonymous();
+api.MapPost("/auth/register", async (RegisterRequest request, UserManager<ApplicationUser> users, FridgeChefDbContext db, CancellationToken ct) =>
+{
+    if (request.Password != request.ConfirmPassword)
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["confirmPassword"] = ["Пароли не совпадают."] });
+    await using var tx = await db.Database.BeginTransactionAsync(ct);
+    var user = new ApplicationUser { UserName = request.Email, Email = request.Email, DisplayName = request.DisplayName };
+    var result = await users.CreateAsync(user, request.Password);
+    if (!result.Succeeded)
+        return Results.ValidationProblem(result.Errors.GroupBy(error => error.Code)
+            .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray()));
+    AdminRoles.EnsureUpdated(await users.AddToRoleAsync(user, AdminRoles.User));
+    await tx.CommitAsync(ct);
+    return Results.Created("/api/v1/auth/me", new { id = user.Id, displayName = user.DisplayName, email = user.Email });
+}).AllowAnonymous();
 api.MapPost("/auth/login", async (LoginRequest request, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn) =>
 {
     var user = await users.FindByEmailAsync(request.Email);
@@ -60,12 +98,29 @@ api.MapGet("/ingredients/{id:guid}", async (Guid id, FridgeChefDbContext db) => 
 api.MapGet("/ingredients/search", async (string? query, FridgeChefDbContext db, CancellationToken ct) =>
 {
     var term = UnitConversion.Normalize(query ?? "");
-    var items = await db.Ingredients.AsNoTracking().Include(x => x.Category).Include(x => x.Aliases)
-        .Where(x => x.IsActive && (x.NormalizedName.Contains(term) || x.Aliases.Any(a => a.NormalizedAlias.Contains(term))))
-        .OrderByDescending(x => x.NormalizedName == term)
-        .ThenByDescending(x => x.Aliases.Any(a => a.NormalizedAlias == term))
-        .ThenByDescending(x => x.NormalizedName.StartsWith(term)).ThenBy(x => x.Name).ThenBy(x => x.Id).Take(20).ToListAsync(ct);
-    return Results.Ok(items.Select(x => new IngredientDto(x.Id, x.Name, x.Category.Name, UnitConversion.Display(x.BaseUnit), x.ImageUrl)));
+    var items = await db.Ingredients.AsNoTracking().Include(item => item.Category)
+        .Where(item => item.IsActive).ToListAsync(ct);
+    var results = items.Select(item => new
+        {
+            Item = item,
+            ExactName = item.NormalizedName == term,
+            ExactAlias = item.Aliases.Any(alias => alias.NormalizedAlias == term),
+            NamePrefix = item.NormalizedName.StartsWith(term, StringComparison.Ordinal),
+            TextMatch = item.NormalizedName.Contains(term, StringComparison.Ordinal)
+                || item.Aliases.Any(alias => alias.NormalizedAlias.Contains(term, StringComparison.Ordinal)),
+            CategoryMatch = term.Length > 0 && (UnitConversion.Normalize(item.Category.Name) == term
+                || item.Category.Slug == term || (item.Category.Slug == "fish" && term is "рыб" or "рыба" or "рыбы"))
+        })
+        .Where(result => result.TextMatch || result.CategoryMatch)
+        .OrderByDescending(result => result.ExactName)
+        .ThenByDescending(result => result.ExactAlias)
+        .ThenByDescending(result => result.CategoryMatch)
+        .ThenByDescending(result => result.NamePrefix)
+        .ThenBy(result => result.Item.Name).ThenBy(result => result.Item.Id)
+        .Where((result, index) => index < 20 || result.CategoryMatch)
+        .Select(result => result.Item);
+    return Results.Ok(results.Select(item => new IngredientDto(item.Id, item.Name, item.Category.Name,
+        UnitConversion.Display(item.BaseUnit), item.ImageUrl)));
 }).AllowAnonymous();
 api.MapFridge(); api.MapRecipes(); api.MapPersonalEndpoints(); api.MapAdminEndpoints();
 app.MapFallback(async context =>
@@ -79,7 +134,15 @@ app.MapFallback(async context =>
     }
     await Results.File(file, "text/html").ExecuteAsync(context);
 });
-if (app.Configuration.GetValue("Database:Migrate", false)) { using var scope = app.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<FridgeChefDbContext>(); await db.Database.MigrateAsync(); if (app.Configuration.GetValue("Database:Seed", false)) await scope.ServiceProvider.GetRequiredService<SeedService>().SeedAsync(CancellationToken.None); }
+if (app.Configuration.GetValue("Database:Migrate", false))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<FridgeChefDbContext>();
+    await db.Database.MigrateAsync();
+    var seed = scope.ServiceProvider.GetRequiredService<SeedService>();
+    await seed.EnsureRolesAsync();
+    if (app.Configuration.GetValue("Database:Seed", false)) await seed.SeedAsync(CancellationToken.None);
+}
 if (app.Configuration.GetValue("Database:InitializeOnly", false)) return;
 app.Run();
 public partial class Program { }

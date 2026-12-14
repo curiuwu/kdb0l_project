@@ -71,7 +71,7 @@ function Private({ children, admin = false }: { children: ReactNode; admin?: boo
   if (account.error) return <div className="error" role="alert">{messageOf(account.error)} <button className="text-button" onClick={() => account.refetch()}>Повторить</button></div>;
   if (!account.data) return <div className="empty"><LockKeyhole size={32}/><h1>Войдите в аккаунт</h1>
     <p>В аккаунте доступны покупки, избранное и история готовки.</p><Link className="button" to="/login">Войти</Link></div>;
-  if (admin && !account.data.roles.includes('Admin')) return <div className="empty"><LockKeyhole size={32}/><h1>Доступ ограничен</h1><p>Этот раздел доступен администраторам.</p></div>;
+  if (admin && !account.data.roles.some(role => role === 'Admin' || role === 'CatalogEditor')) return <div className="empty"><LockKeyhole size={32}/><h1>Доступ ограничен</h1><p>Этот раздел доступен администраторам и редакторам каталога.</p></div>;
   return <>{children}</>;
 }
 

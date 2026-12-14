@@ -44,7 +44,9 @@ public static class EndpointMappings
     {
         api.MapGet("/allergens", async (FridgeChefDbContext db, CancellationToken ct) =>
         {
-            var allergens = await db.IngredientAllergens.AsNoTracking().Select(x => new { x.Id, x.Name }).ToListAsync(ct);
+            var allergens = (await db.Ingredients.AsNoTracking().Select(x => x.AllergensJson).ToListAsync(ct))
+                .SelectMany(json => System.Text.Json.JsonSerializer.Deserialize<List<IngredientAllergen>>(json) ?? [])
+                .Select(x => new { x.Id, x.Name }).ToList();
             return Results.Ok(allergens.GroupBy(x => UnitConversion.Normalize(x.Name))
                 .OrderBy(x => x.Key).Select(x => x.OrderBy(y => y.Id).First()));
         }).AllowAnonymous();
@@ -185,7 +187,6 @@ public static class EndpointMappings
             throw new ArgumentException("Некорректное количество порций или ключ операции.");
 
         var userId = UserId(principal);
-        var today = await FridgeDateAsync(db, userId, ct);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var history = await db.CookingHistory.SingleOrDefaultAsync(
             x => x.UserId == userId && x.IdempotencyKey == request.IdempotencyKey, ct);
@@ -204,32 +205,42 @@ public static class EndpointMappings
             throw new ArgumentException("Выбранный необязательный ингредиент отсутствует в рецепте.");
 
         var required = recipe.Ingredients.Where(x => !x.IsOptional || selected.Contains(x.IngredientId))
-            .Select(x => (Item: x, Quantity: RecommendationService.Scale(x.Quantity, request.Servings, recipe.Servings)))
+            .Select(x => new IngredientDemand(x.Ingredient,
+                RecommendationService.Scale(x.Quantity, request.Servings, recipe.Servings), x.IsOptional))
             .ToList();
 
+        IReadOnlyList<IngredientUse> used;
         if (request.Deduct)
         {
+            var preferences = await db.Preferences.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
+            var today = LocalDate(preferences?.TimeZone);
             var stock = await db.FridgeItems.Where(x => x.UserId == userId
                 && (x.ExpirationDate == null || x.ExpirationDate >= today)).ToListAsync(ct);
             var byIngredient = stock.OrderBy(x => x.ExpirationDate is null).ThenBy(x => x.ExpirationDate)
                 .ThenBy(x => x.CreatedAt).ThenBy(x => x.Id).ToLookup(x => x.IngredientId);
-            if (required.Any(x => byIngredient[x.Item.IngredientId].Sum(lot => lot.Quantity) < x.Quantity))
+            var amounts = IngredientAllocator.CombineStock(stock.Select(x => (x.IngredientId, x.Quantity, x.ExpirationDate)), today);
+            var substitutes = await IngredientAllocator.LoadSubstitutesAsync(db, amounts, ct);
+            var allocation = IngredientAllocator.Plan(required, amounts, substitutes, RecommendationService.AllowedFor(preferences));
+            if (allocation.Any(row => row.Missing > 0m))
                 return Results.Problem(statusCode: StatusCodes.Status409Conflict,
-                    title: "В холодильнике недостаточно продуктов. Проверьте остатки и сроки годности.");
+                    title: "Недостаточно подходящих продуктов. Проверьте остатки, сроки и пищевые ограничения.");
 
-            foreach (var entry in required)
+            used = allocation.SelectMany(row => row.Uses).ToList();
+            foreach (var entry in used)
             {
                 var remaining = entry.Quantity;
-                foreach (var lot in byIngredient[entry.Item.IngredientId])
+                foreach (var lot in byIngredient[entry.Ingredient.Id])
                 {
                     if (remaining == 0) break;
-                    var used = Math.Min(lot.Quantity, remaining);
-                    lot.Quantity -= used;
-                    remaining -= used;
+                    if (lot.Quantity == 0) continue;
+                    var deducted = Math.Min(lot.Quantity, remaining);
+                    lot.Quantity -= deducted;
+                    remaining -= deducted;
                     if (lot.Quantity == 0) db.Remove(lot);
                 }
             }
         }
+        else used = required.Select(row => new IngredientUse(row.Ingredient, row.Quantity, false)).ToList();
 
         history = new CookingHistory
         {
@@ -239,12 +250,12 @@ public static class EndpointMappings
             Servings = request.Servings,
             ProductsDeducted = request.Deduct,
             IdempotencyKey = request.IdempotencyKey,
-            Items = required.Select(x => new CookingHistoryItem
+            Items = used.GroupBy(entry => entry.Ingredient.Id).Select(entries => new CookingHistoryItem
             {
-                IngredientId = x.Item.IngredientId,
-                IngredientName = x.Item.Ingredient.Name,
-                Unit = x.Item.Ingredient.BaseUnit,
-                Quantity = x.Quantity
+                IngredientId = entries.Key,
+                IngredientName = entries.First().Ingredient.Name,
+                Unit = entries.First().Ingredient.BaseUnit,
+                Quantity = entries.Sum(entry => entry.Quantity)
             }).ToList()
         };
         db.CookingHistory.Add(history);
