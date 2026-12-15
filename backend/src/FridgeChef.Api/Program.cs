@@ -96,32 +96,7 @@ api.MapGet("/ingredient-categories", async (FridgeChefDbContext db) => Results.O
 api.MapGet("/ingredients", async (FridgeChefDbContext db) => Results.Ok(await db.Ingredients.Where(x => x.IsActive).Include(x => x.Category).OrderBy(x => x.Name).Select(x => new IngredientDto(x.Id, x.Name, x.Category.Name, UnitConversion.Display(x.BaseUnit))).ToListAsync())).AllowAnonymous();
 api.MapGet("/ingredients/{id:guid}", async (Guid id, FridgeChefDbContext db) => { var ingredient = await db.Ingredients.Where(x => x.IsActive && x.Id == id).Include(x => x.Category).FirstOrDefaultAsync() ?? throw new KeyNotFoundException("Ингредиент не найден."); return Results.Ok(new IngredientDto(ingredient.Id, ingredient.Name, ingredient.Category.Name, UnitConversion.Display(ingredient.BaseUnit))); }).AllowAnonymous();
 api.MapGet("/ingredients/search", async (string? query, FridgeChefDbContext db, CancellationToken ct) =>
-{
-    var term = UnitConversion.Normalize(query ?? "");
-    var items = await db.Ingredients.AsNoTracking().Include(item => item.Category)
-        .Where(item => item.IsActive).ToListAsync(ct);
-    var results = items.Select(item => new
-        {
-            Item = item,
-            ExactName = item.NormalizedName == term,
-            ExactAlias = item.Aliases.Any(alias => alias.NormalizedAlias == term),
-            NamePrefix = item.NormalizedName.StartsWith(term, StringComparison.Ordinal),
-            TextMatch = item.NormalizedName.Contains(term, StringComparison.Ordinal)
-                || item.Aliases.Any(alias => alias.NormalizedAlias.Contains(term, StringComparison.Ordinal)),
-            CategoryMatch = term.Length > 0 && (UnitConversion.Normalize(item.Category.Name) == term
-                || item.Category.Slug == term || (item.Category.Slug == "fish" && term is "рыб" or "рыба" or "рыбы"))
-        })
-        .Where(result => result.TextMatch || result.CategoryMatch)
-        .OrderByDescending(result => result.ExactName)
-        .ThenByDescending(result => result.ExactAlias)
-        .ThenByDescending(result => result.CategoryMatch)
-        .ThenByDescending(result => result.NamePrefix)
-        .ThenBy(result => result.Item.Name).ThenBy(result => result.Item.Id)
-        .Where((result, index) => index < 20 || result.CategoryMatch)
-        .Select(result => result.Item);
-    return Results.Ok(results.Select(item => new IngredientDto(item.Id, item.Name, item.Category.Name,
-        UnitConversion.Display(item.BaseUnit), item.ImageUrl)));
-}).AllowAnonymous();
+    Results.Ok(await IngredientTextSearch.SearchAsync(db, query, ct))).AllowAnonymous();
 api.MapFridge(); api.MapRecipes(); api.MapPersonalEndpoints(); api.MapAdminEndpoints();
 app.MapFallback(async context =>
 {

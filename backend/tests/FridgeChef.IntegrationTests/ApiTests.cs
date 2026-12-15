@@ -240,6 +240,69 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
     }
 
     [Fact]
+    public async Task FullTextIngredientSearchFindsFishPrefixesAndTreatsPunctuationAsText()
+    {
+        using var visitor = site.CreateClient();
+
+        var fish = await SearchIngredients(visitor, "рыба");
+        Assert.Contains(fish, item => item.GetProperty("name").GetString() == "Лосось");
+        Assert.Contains(fish, item => item.GetProperty("name").GetString() == "Треска");
+
+        var exactName = await SearchIngredients(visitor, "лосось");
+        Assert.Equal("Лосось", exactName[0].GetProperty("name").GetString());
+
+        foreach (var query in new[] { "мас раст", "раст мас" })
+        {
+            Assert.Contains(await SearchIngredients(visitor, query),
+                item => item.GetProperty("name").GetString() == "Растительное масло");
+        }
+
+        Assert.Contains(await SearchIngredients(visitor, "рыба, !*"),
+            item => item.GetProperty("name").GetString() == "Лосось");
+    }
+
+    [Fact]
+    public async Task FullTextIngredientSearchTracksAdminIngredientCategoryAndActivationEdits()
+    {
+        // A separate factory keeps the shared fixture's authentication rate limit out of this admin flow.
+        using var searchSite = new TestSite();
+        using var admin = searchSite.CreateClient();
+        using var visitor = searchSite.CreateClient();
+        await Mutate(admin, HttpMethod.Post, "/auth/login",
+            new { email = TestSite.AdminEmail, password = searchSite.AdminPassword }, HttpStatusCode.NoContent);
+
+        var salmon = (await Read(admin, "/admin/ingredients")).EnumerateArray()
+            .Single(item => item.GetProperty("name").GetString() == "Лосось");
+        var salmonId = Id(salmon);
+        var categoryId = Id(salmon, "categoryId");
+        var category = (await Read(admin, "/admin/ingredient-categories")).EnumerateArray()
+            .Single(item => Id(item) == categoryId);
+        var aliases = new[] { "арктический выбор" };
+        var allergens = salmon.GetProperty("allergens").EnumerateArray().Select(item => item.GetString()!).ToArray();
+        var revised = new
+        {
+            name = "Тестовый улов", slug = salmon.GetProperty("slug").GetString(),
+            categorySlug = category.GetProperty("slug").GetString(), baseUnit = salmon.GetProperty("baseUnit").GetString(),
+            isActive = true, aliases, imageUrl = salmon.GetProperty("imageUrl").GetString(),
+            isVegetarian = Bool(salmon, "isVegetarian"), isVegan = Bool(salmon, "isVegan"), allergens
+        };
+        await Mutate(admin, HttpMethod.Put, $"/admin/ingredients/{salmonId}", revised, HttpStatusCode.OK);
+
+        Assert.DoesNotContain(await SearchIngredients(visitor, "лосось"), item => Id(item) == salmonId);
+        Assert.Contains(await SearchIngredients(visitor, "арктич"), item => Id(item) == salmonId);
+
+        var renamedCategory = await Json(await Mutate(admin, HttpMethod.Put,
+            $"/admin/ingredient-categories/{categoryId}", new { name = "Океанские продукты" }, HttpStatusCode.OK));
+        Assert.DoesNotContain(await SearchIngredients(visitor, "рыба"), item => Id(item) == salmonId);
+        Assert.Contains(await SearchIngredients(visitor, "океанск"), item => Id(item) == salmonId);
+
+        var disabled = revised with { categorySlug = renamedCategory.GetProperty("slug").GetString(), isActive = false };
+        await Mutate(admin, HttpMethod.Put, $"/admin/ingredients/{salmonId}", disabled, HttpStatusCode.OK);
+        Assert.DoesNotContain(await SearchIngredients(visitor, "океанск"), item => Id(item) == salmonId);
+        Assert.DoesNotContain(await SearchIngredients(visitor, "арктич"), item => Id(item) == salmonId);
+    }
+
+    [Fact]
     public async Task GuestMatchUsesDriedHerbsAtTheRightRatioAlongsideFreshBasil()
     {
         using var visitor = site.CreateClient();
@@ -290,6 +353,9 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
     private static async Task<JsonElement> FindIngredient(HttpClient client, string name) =>
         (await Read(client, $"/ingredients/search?query={Uri.EscapeDataString(name)}"))
             .EnumerateArray().Single(item => item.GetProperty("name").GetString() == name);
+
+    private static async Task<JsonElement[]> SearchIngredients(HttpClient client, string query) =>
+        (await Read(client, $"/ingredients/search?query={Uri.EscapeDataString(query)}")).EnumerateArray().ToArray();
 
     private async Task<HttpClient> NewAccount()
     {
