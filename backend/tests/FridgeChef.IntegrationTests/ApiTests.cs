@@ -290,6 +290,100 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
     }
 
     [Fact]
+    public async Task RecipeFullTextSearchFindsCategoriesAliasesAndEveryRecipeTextField()
+    {
+        // The title contains none of the indexed terms. Each query below exercises a different search document field.
+        using var searchSite = new TestSite();
+        using var admin = searchSite.CreateClient();
+        using var visitor = searchSite.CreateClient();
+        await Mutate(admin, HttpMethod.Post, "/auth/login",
+            new { email = TestSite.AdminEmail, password = searchSite.AdminPassword }, HttpStatusCode.NoContent);
+
+        var potato = await FindIngredient(visitor, "Картофель");
+        var tomato = await FindIngredient(visitor, "Помидор");
+        var created = await Json(await Mutate(admin, HttpMethod.Post, "/admin/recipes", new
+        {
+            title = "Нейтральный семейный ужин", shortDescription = "Обычное блюдо.",
+            description = "Секретный соус для буднего вечера.", cuisine = "Домашняя", categorySlug = "main",
+            cookingTimeMinutes = 20, difficulty = "easy", servings = 2, isPublished = true,
+            ingredients = new[]
+            {
+                new { ingredientId = Id(potato), quantity = 200m, isOptional = false },
+                new { ingredientId = Id(tomato), quantity = 100m, isOptional = false }
+            },
+            steps = new[] { new { instruction = "Тщательно перемешайте ингредиенты." } },
+            tags = new[] { "авторская метка" }
+        }, HttpStatusCode.Created));
+        var recipeId = Id(created);
+
+        foreach (var query in new[] { "овощей", "картошкой томатом", "секретный перемешайте", "авторская" })
+        {
+            var matches = (await Read(visitor, $"/recipes?search={Uri.EscapeDataString(query)}&pageSize=100"))
+                .GetProperty("items").EnumerateArray().ToArray();
+            Assert.True(matches.Any(item => Id(item) == recipeId),
+                $"Запрос «{query}» не нашёл созданный рецепт.");
+        }
+
+        var vegetables = await Read(visitor, $"/ingredients/search?query={Uri.EscapeDataString("овощей")}");
+        Assert.Contains(vegetables.EnumerateArray(), item => Id(item) == Id(potato));
+
+        var fruitTitle = await Json(await Mutate(admin, HttpMethod.Post, "/admin/recipes", new
+        {
+            title = "Десерт с бананами", description = "Блюдо к чаю.", cuisine = "Домашняя", categorySlug = "main",
+            cookingTimeMinutes = 20, difficulty = "easy", servings = 2, isPublished = true,
+            ingredients = new[] { new { ingredientId = Id(potato), quantity = 200m, isOptional = false } },
+            steps = new[] { new { instruction = "Переложите на тарелку." } }
+        }, HttpStatusCode.Created));
+        var fruitRecipes = await Read(visitor, $"/recipes?search={Uri.EscapeDataString("фрукт")}&pageSize=100");
+        Assert.Contains(fruitRecipes.GetProperty("items").EnumerateArray(), item => Id(item) == Id(fruitTitle));
+    }
+
+    [Fact]
+    public async Task RecipeFullTextSearchTracksPublicationAndRecipeEdits()
+    {
+        using var searchSite = new TestSite();
+        using var admin = searchSite.CreateClient();
+        using var visitor = searchSite.CreateClient();
+        await Mutate(admin, HttpMethod.Post, "/auth/login",
+            new { email = TestSite.AdminEmail, password = searchSite.AdminPassword }, HttpStatusCode.NoContent);
+
+        var potato = await FindIngredient(visitor, "Картофель");
+        var carrot = await FindIngredient(visitor, "Морковь");
+        var created = await Json(await Mutate(admin, HttpMethod.Post, "/admin/recipes", new
+        {
+            title = "Тест публикации", shortDescription = "Первый текст.", description = "Старый сигнал.",
+            cuisine = "Домашняя", categorySlug = "main", cookingTimeMinutes = 20, difficulty = "easy",
+            servings = 2, isPublished = false,
+            ingredients = new[] { new { ingredientId = Id(potato), quantity = 200m, isOptional = false } },
+            steps = new[] { new { instruction = "Старый шаг." } }, tags = new[] { "старая метка" }
+        }, HttpStatusCode.Created));
+        var recipeId = Id(created);
+
+        Assert.DoesNotContain((await Read(visitor, "/recipes?search=%D1%81%D0%B8%D0%B3%D0%BD%D0%B0%D0%BB"))
+            .GetProperty("items").EnumerateArray(), item => Id(item) == recipeId);
+        await Mutate(admin, HttpMethod.Post, $"/admin/recipes/{recipeId}/publish", new { isPublished = true }, HttpStatusCode.NoContent);
+        Assert.Contains((await Read(visitor, "/recipes?search=%D1%81%D0%B8%D0%B3%D0%BD%D0%B0%D0%BB"))
+            .GetProperty("items").EnumerateArray(), item => Id(item) == recipeId);
+
+        await Mutate(admin, HttpMethod.Put, $"/admin/recipes/{recipeId}", new
+        {
+            title = "Тест публикации", shortDescription = "Новый текст.", description = "Свежий маркер.",
+            cuisine = "Домашняя", categorySlug = "main", cookingTimeMinutes = 20, difficulty = "easy",
+            servings = 2, isPublished = true,
+            ingredients = new[] { new { ingredientId = Id(carrot), quantity = 200m, isOptional = false } },
+            steps = new[] { new { instruction = "Новый шаг." } }, tags = new[] { "новая метка" }
+        }, HttpStatusCode.OK);
+
+        Assert.DoesNotContain((await Read(visitor, "/recipes?search=%D1%81%D0%B8%D0%B3%D0%BD%D0%B0%D0%BB"))
+            .GetProperty("items").EnumerateArray(), item => Id(item) == recipeId);
+        foreach (var query in new[] { "свежий", "новый шаг", "новая метка", "морковь" })
+        {
+            Assert.Contains((await Read(visitor, $"/recipes?search={Uri.EscapeDataString(query)}"))
+                .GetProperty("items").EnumerateArray(), item => Id(item) == recipeId);
+        }
+    }
+
+    [Fact]
     public async Task FullTextIngredientSearchTracksAdminIngredientCategoryAndActivationEdits()
     {
         // A separate factory keeps the shared fixture's authentication rate limit out of this admin flow.

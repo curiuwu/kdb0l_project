@@ -162,6 +162,8 @@ public static class AdminEndpoints
             await db.SaveChangesAsync(ct);
             recipe.Ingredients.Clear(); recipe.Steps.Clear();
             await ApplyRecipeAsync(recipe, request, db, ct);
+            db.RecipeIngredients.AddRange(recipe.Ingredients);
+            db.RecipeSteps.AddRange(recipe.Steps);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             await db.Entry(recipe).Reference(item => item.Category).LoadAsync(ct);

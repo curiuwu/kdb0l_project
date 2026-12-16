@@ -23,7 +23,7 @@ export default function SearchPage() {
 
   if (!canSearch) return <section className="search-page">
     <div className="page-head"><div><h1>Поиск</h1><p>Введите минимум два символа в строке поиска.</p></div></div>
-    <div className="empty"><Search size={34}/><h2>Что найдём?</h2><p>Ищите продукты и рецепты по названию.</p></div>
+    <div className="empty"><Search size={34}/><h2>Что найдём?</h2><p>Ищите по названию, ингредиенту или категории.</p></div>
   </section>;
 
   const productItems = ingredients.data ?? [];
@@ -52,6 +52,6 @@ export default function SearchPage() {
             : <div className="empty search-empty"><p>Рецепты не найдены.</p></div>)}
       </section>
     </div>
-    {!loading && !ingredients.error && !recipes.error && !productItems.length && !recipeItems.length && <p className="search-no-results">Попробуйте другое название или более короткий запрос.</p>}
+    {!loading && !ingredients.error && !recipes.error && !productItems.length && !recipeItems.length && <p className="search-no-results">Попробуйте другой запрос или меньше слов.</p>}
   </section>;
 }

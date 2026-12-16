@@ -84,13 +84,15 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         }
 
         var search = UnitConversion.Normalize(filter.Search ?? "");
-        var matchingIngredients = await IngredientTextSearch.FindIngredientsAsync(db, search, ct);
-        var ingredientIds = matchingIngredients.Select(ingredient => ingredient.Id).ToHashSet();
-        var ingredientNames = matchingIngredients
-            .SelectMany(ingredient => ingredient.Aliases.Select(alias => alias.NormalizedAlias).Prepend(ingredient.NormalizedName))
-            .Select(WholeWords).Where(words => words.Length > 2).Distinct(StringComparer.Ordinal).ToArray();
+        Dictionary<Guid, double>? searchRanks = null;
+        if (search.Length > 0)
+        {
+            searchRanks = await RecipeTextSearch.SearchAsync(db, search, ct);
+            var matchingIds = searchRanks.Keys.ToArray();
+            query = query.Where(recipe => EF.Parameter(matchingIds).Contains(recipe.Id));
+        }
+
         var recipes = (await query.ToListAsync(ct)).Where(x =>
-            MatchesSearch(x, search, ingredientIds, ingredientNames) &&
             (string.IsNullOrWhiteSpace(filter.Category) || x.Category.Slug == filter.Category
                 || x.CategoryId.ToString() == filter.Category || x.Category.Name == filter.Category) &&
             (string.IsNullOrWhiteSpace(filter.Cuisine) || string.Equals(x.Cuisine, filter.Cuisine, StringComparison.OrdinalIgnoreCase)));
@@ -120,10 +122,13 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
             (filter.Expiring != true || x.ExpiringIngredients?.Count > 0));
         var ordered = filter.Sort switch
         {
-            "featured" => entries.OrderByDescending(x => x.Tags?.Contains("рекомендация дня") == true)
+            "featured" when searchRanks is null => entries.OrderByDescending(x => x.Tags?.Contains("рекомендация дня") == true)
                 .ThenByDescending(x => x.Tags?.Contains("на главной") == true).ThenBy(x => x.Title),
             "time" => entries.OrderBy(x => x.CookingTimeMinutes).ThenBy(x => x.Title),
             "match" => entries.OrderByDescending(x => x.CanCook).ThenByDescending(x => x.Score).ThenBy(x => x.Title),
+            "title" => entries.OrderBy(x => x.Title),
+            _ when searchRanks is not null => entries.OrderByDescending(x => UnitConversion.Normalize(x.Title) == search)
+                .ThenBy(x => searchRanks[x.Id]).ThenBy(x => x.Title),
             _ => entries.OrderBy(x => x.Title)
         };
         var all = ordered.ThenBy(x => x.Id).ToList();
@@ -131,20 +136,6 @@ public sealed class RecommendationService(FridgeChefDbContext db, IConfiguration
         var page = Math.Clamp(filter.Page ?? 1, 1, 1_000_000);
         return new(all.Skip((page - 1) * pageSize).Take(pageSize).ToArray(), all.Count, page, pageSize);
     }
-
-    private static bool MatchesSearch(Recipe recipe, string search, HashSet<Guid> ingredientIds, string[] ingredientNames)
-    {
-        if (search.Length == 0) return true;
-
-        var title = UnitConversion.Normalize(recipe.Title);
-        if (title.Contains(search, StringComparison.Ordinal) || recipe.Ingredients.Any(item => ingredientIds.Contains(item.IngredientId)))
-            return true;
-
-        var words = WholeWords(title);
-        return ingredientNames.Any(name => words.Contains(name, StringComparison.Ordinal));
-    }
-
-    private static string WholeWords(string text) => $" {string.Join(' ', IngredientTextSearch.Tokenize(text))} ";
 
     private IReadOnlyList<RecipeDto> Rank(IEnumerable<Recipe> recipes, Dictionary<Guid, IngredientStock> stock,
         IReadOnlyList<Ingredient> alternatives, int? servings, UserPreferences? preferences)
