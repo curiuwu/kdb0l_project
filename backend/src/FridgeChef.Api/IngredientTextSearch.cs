@@ -20,13 +20,9 @@ internal static partial class IngredientTextSearch
                     UnitConversion.Display(item.BaseUnit), item.ImageUrl)).ToListAsync(ct);
         }
 
-        if (term.Length > 256)
-            throw new ArgumentException("Введите поисковый запрос длиной до 256 символов.");
+        var fullTextQuery = BuildMatchQuery(term);
+        if (fullTextQuery.Length == 0) return [];
 
-        var words = Words().Matches(term).Select(match => match.Value).Distinct(StringComparer.Ordinal).ToArray();
-        if (words.Length == 0) return [];
-
-        var fullTextQuery = string.Join(" AND ", words.Select(word => $"\"{word}\"*"));
         var rows = await db.Database.SqlQuery<SearchHit>($"""
             SELECT item.Id, item.Name, category.Name AS Category, item.BaseUnit, item.ImageUrl
             FROM IngredientSearch
@@ -39,6 +35,30 @@ internal static partial class IngredientTextSearch
             """).ToListAsync(ct);
         return rows.Select(row => new IngredientDto(row.Id, row.Name, row.Category,
             UnitConversion.Display(row.BaseUnit), row.ImageUrl)).ToArray();
+    }
+
+    public static async Task<List<Ingredient>> FindIngredientsAsync(
+        FridgeChefDbContext db, string term, CancellationToken ct)
+    {
+        var fullTextQuery = BuildMatchQuery(term);
+        if (fullTextQuery.Length == 0) return [];
+
+        return await db.Ingredients.FromSql($"""
+            SELECT item.*
+            FROM IngredientSearch
+            JOIN Ingredients AS item ON item.Id = IngredientSearch.IngredientId
+            WHERE IngredientSearch MATCH {fullTextQuery} AND item.IsActive = 1
+            """).AsNoTracking().ToListAsync(ct);
+    }
+
+    public static IEnumerable<string> Tokenize(string text) => Words().Matches(text).Select(match => match.Value);
+
+    private static string BuildMatchQuery(string term)
+    {
+        if (term.Length > 256)
+            throw new ArgumentException("Введите поисковый запрос длиной до 256 символов.");
+
+        return string.Join(" AND ", Tokenize(term).Distinct(StringComparer.Ordinal).Select(word => $"\"{word}\"*"));
     }
 
     private sealed class SearchHit

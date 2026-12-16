@@ -262,6 +262,34 @@ public sealed class ApiTests(TestSite site) : IClassFixture<TestSite>
     }
 
     [Fact]
+    public async Task RecipeSearchExpandsFishCategoryToSpeciesInRecipeTitles()
+    {
+        // Use a recipe whose only ingredient is not fish: the category expansion must also apply to its title.
+        using var searchSite = new TestSite();
+        using var admin = searchSite.CreateClient();
+        using var visitor = searchSite.CreateClient();
+        await Mutate(admin, HttpMethod.Post, "/auth/login",
+            new { email = TestSite.AdminEmail, password = searchSite.AdminPassword }, HttpStatusCode.NoContent);
+
+        var asparagus = await FindIngredient(visitor, "Спаржа");
+        await Mutate(admin, HttpMethod.Post, "/admin/recipes", new
+        {
+            title = "Треска жареная", shortDescription = "Хрустящее блюдо.", description = "Простое блюдо к ужину.",
+            cuisine = "Домашняя", categorySlug = "main", cookingTimeMinutes = 20, difficulty = "easy", servings = 2,
+            isPublished = true,
+            ingredients = new[] { new { ingredientId = Id(asparagus), quantity = 200m, isOptional = false } },
+            steps = new[] { new { instruction = "Обжарьте до готовности." } }
+        }, HttpStatusCode.Created);
+
+        var items = (await Read(visitor, $"/recipes?search={Uri.EscapeDataString("рыба")}"))
+            .GetProperty("items").EnumerateArray().ToArray();
+        Assert.Contains(items, item => item.GetProperty("title").GetString() == "Лосось со спаржей");
+        Assert.Contains(items, item => item.GetProperty("title").GetString() == "Запечённая рыба с лимоном");
+        Assert.Contains(items, item => item.GetProperty("title").GetString() == "Треска жареная");
+        Assert.DoesNotContain(items, item => item.GetProperty("title").GetString() == "Омлет с сыром");
+    }
+
+    [Fact]
     public async Task FullTextIngredientSearchTracksAdminIngredientCategoryAndActivationEdits()
     {
         // A separate factory keeps the shared fixture's authentication rate limit out of this admin flow.

@@ -79,6 +79,9 @@ test('глобальный поиск находит лосося и сохра�
   await expect(page).toHaveURL(/\/search\?/);
   await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('рыба');
 
+  const recipeResults = page.getByRole('region', { name: 'Рецепты', exact: true });
+  await expect(recipeResults.getByRole('heading', { name: 'Лосось со спаржей', exact: true })).toBeVisible();
+
   const productResults = page.getByRole('region', { name: 'Продукты', exact: true });
   const salmon = productResults.getByRole('link', { name: /Лосось/ });
   await expect(salmon).toHaveAttribute('href', /\/fridge\?add=1&ingredientId=.+/);
