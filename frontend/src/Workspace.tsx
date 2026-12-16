@@ -1,9 +1,10 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BookOpen, Check, ChefHat, Clock3, CookingPot, Heart, History, Home as HomeIcon,
   Leaf, LogIn, LogOut, Plus, Refrigerator, Search, Settings, ShoppingCart, Sparkles, UserRound } from 'lucide-react';
 import { client, type FridgeItem, messageOf, type Recipe, type Unit } from './api';
+import './search.css';
 
 export const guestKey = 'fridgechef-guest-fridge';
 export const unitName: Record<Unit, string> = { g: 'г', kg: 'кг', ml: 'мл', l: 'л', pcs: 'шт.' };
@@ -44,18 +45,64 @@ export function Shell({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
-  const fridgeSearch = location.pathname === '/fridge';
+  const submittedQuery = location.pathname === '/search' ? new URLSearchParams(location.search).get('q') ?? '' : '';
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const expiring = useQuery({ queryKey: ['fridge', 'expiring'], queryFn: client.expiring, enabled: !!session });
+  const suggestions = useQuery({
+    queryKey: ['ingredient-search', debouncedQuery],
+    queryFn: ({ signal }) => client.ingredients(debouncedQuery, signal),
+    enabled: debouncedQuery.length >= 2,
+  });
   const logout = useMutation({ mutationFn: client.logout, onSuccess: () => { cache.clear(); navigate('/'); } });
-  useEffect(() => setQuery(new URLSearchParams(location.search).get('q') ?? ''), [location.search, location.pathname]);
+  useEffect(() => {
+    setQuery(submittedQuery);
+    setSearchFocused(false);
+    setActiveSuggestion(-1);
+  }, [location.pathname, submittedQuery]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 220);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   function search(event: FormEvent) {
     event.preventDefault();
-    const path = fridgeSearch ? '/fridge' : '/recipes';
     const keyword = query.trim();
-    navigate(keyword ? `${path}?${new URLSearchParams({ q: keyword })}` : path);
+    setSearchFocused(false);
+    setActiveSuggestion(-1);
+    navigate(keyword ? `/search?${new URLSearchParams({ q: keyword })}` : '/search');
   }
+
+  function addIngredient(ingredientId: string) {
+    setSearchFocused(false);
+    setActiveSuggestion(-1);
+    navigate(`/fridge?${new URLSearchParams({ add: '1', ingredientId })}`);
+  }
+
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    const items = suggestionItems;
+    if (event.key === 'Enter' && showSuggestions && items[activeSuggestion]) {
+      event.preventDefault();
+      addIngredient(items[activeSuggestion].id);
+    } else if (event.key === 'Escape' && showSuggestions) {
+      event.preventDefault();
+      setSearchFocused(false);
+      setActiveSuggestion(-1);
+    } else if (items.length && event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSearchFocused(true);
+      setActiveSuggestion(current => (current + 1) % items.length);
+    } else if (items.length && event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSearchFocused(true);
+      setActiveSuggestion(current => current <= 0 ? items.length - 1 : current - 1);
+    }
+  }
+
+  const suggestionItems = debouncedQuery === query.trim() ? (suggestions.data ?? []).slice(0, 8) : [];
+  const showSuggestions = searchFocused && debouncedQuery.length >= 2 && debouncedQuery === query.trim();
 
   return <div className="workspace-layout">
     <a className="skip-link" href="#workspace-main">К содержанию</a>
@@ -73,10 +120,28 @@ export function Shell({ children }: { children: ReactNode }) {
     </aside>
     <div className="workspace-body">
       <header className="workspace-toolbar">
-        <form className="workspace-search" onSubmit={search} role="search">
+        <form className="workspace-search" onSubmit={search} role="search" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setSearchFocused(false);
+            setActiveSuggestion(-1);
+          }
+        }}>
           <button type="submit" aria-label="Найти"><Search size={18}/></button>
-          <input type="search" aria-label={fridgeSearch ? 'Поиск продуктов' : 'Поиск рецептов'} value={query}
-            onChange={event => setQuery(event.target.value)} placeholder={fridgeSearch ? 'Поиск продуктов…' : 'Поиск рецептов…'}/>
+          <input type="search" role="combobox" aria-label="Поиск продуктов и рецептов" value={query} maxLength={256}
+            onChange={event => { setQuery(event.target.value); setSearchFocused(true); setActiveSuggestion(-1); }} onFocus={() => setSearchFocused(true)}
+            onKeyDown={onSearchKeyDown} aria-autocomplete="list"
+            aria-expanded={showSuggestions} aria-controls={showSuggestions ? 'ingredient-search-suggestions' : undefined}
+            aria-activedescendant={showSuggestions && suggestionItems[activeSuggestion] ? `ingredient-suggestion-${activeSuggestion}` : undefined}
+            placeholder="Поиск продуктов и рецептов…"/>
+          {showSuggestions && <div className="search-suggestions" id="ingredient-search-suggestions" role="listbox" aria-label="Подсказки продуктов">
+            {suggestions.isPending ? <p>Ищем продукты…</p>
+              : suggestions.error ? <p role="alert">{messageOf(suggestions.error)}</p>
+              : suggestionItems.length ? suggestionItems.map((ingredient, index) => <button key={ingredient.id} id={`ingredient-suggestion-${index}`}
+                type="button" role="option" tabIndex={-1} aria-selected={activeSuggestion === index} className={activeSuggestion === index ? 'active' : ''}
+                onMouseDown={event => event.preventDefault()} onClick={() => addIngredient(ingredient.id)}>
+                <strong>{ingredient.name}</strong><small>{ingredient.category}</small>
+              </button>) : <p>Продукты не найдены.</p>}
+          </div>}
         </form>
         <div className="workspace-account">
           <Link className="workspace-alert" to="/fridge?filter=expiring" aria-label="Сроки годности">

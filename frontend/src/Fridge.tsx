@@ -34,13 +34,22 @@ export default function Fridge() {
   const cache = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [guest, setGuest] = useState(readGuest);
-  const [editor, setEditor] = useState<{ item?: FridgeItem } | null>(null);
+  const [editor, setEditor] = useState<{ item?: FridgeItem; ingredient?: Ingredient; lookupError?: string } | null>(null);
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState('expiry');
   const fridge = useQuery({ queryKey: ['fridge'], queryFn: client.fridge, enabled: !!session });
   const items = session ? fridge.data ?? [] : guest.map(item => ({ ...item, status: localStatus(item.expirationDate) }));
   const normalize = (value: string) => value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
-  const search = normalize(params.get('q') ?? '');
+  const stockQuery = params.get('q') ?? '';
+  const search = normalize(stockQuery);
+  const openAdd = params.get('add') === '1';
+  const ingredientId = openAdd ? params.get('ingredientId') ?? '' : '';
+  const preset = useQuery({
+    queryKey: ['ingredient', ingredientId],
+    queryFn: ({ signal }) => client.ingredient(ingredientId, signal),
+    enabled: !!ingredientId && !account.isPending && !account.error,
+    retry: false,
+  });
   const filterExpiring = params.get('filter') === 'expiring';
   const categories = [...new Set(items.map(item => item.category))].sort((a, b) => a.localeCompare(b, 'ru'));
   const visible = items.filter(item => (!filterExpiring || ['Soon', 'TodayOrTomorrow'].includes(item.status))
@@ -52,10 +61,18 @@ export default function Fridge() {
     });
 
   useEffect(() => {
-    if (params.get('add') !== '1' || account.isPending) return;
-    setEditor({});
-    setParams(previous => { const next = new URLSearchParams(previous); next.delete('add'); return next; }, { replace: true });
-  }, [params, account.isPending, setParams]);
+    if (!openAdd || account.isPending || account.error || (ingredientId && preset.isPending)) return;
+    setEditor({
+      ingredient: preset.data,
+      lookupError: preset.error ? messageOf(preset.error) : undefined,
+    });
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.delete('add');
+      next.delete('ingredientId');
+      return next;
+    }, { replace: true });
+  }, [openAdd, ingredientId, account.isPending, account.error, preset.isPending, preset.data, preset.error, setParams]);
 
   function store(items: FridgeItem[]) {
     localStorage.setItem(guestKey, JSON.stringify(items));
@@ -82,15 +99,29 @@ export default function Fridge() {
     <div className="inventory-controls">
       <div className="workspace-chips" aria-label="Категории запасов">
         <button aria-pressed={!category && !filterExpiring} className={!category && !filterExpiring ? 'selected' : ''} onClick={clearFilter}>Все</button>
-        <button aria-pressed={filterExpiring} className={filterExpiring ? 'selected' : ''} onClick={() => { setCategory(''); setParams({ filter: 'expiring' }); }}>Истекает срок</button>
+        <button aria-pressed={filterExpiring} className={filterExpiring ? 'selected' : ''} onClick={() => {
+          setCategory('');
+          setParams(previous => { const next = new URLSearchParams(previous); next.set('filter', 'expiring'); return next; });
+        }}>Истекает срок</button>
         {categories.map(name => <button key={name} aria-pressed={category === name && !filterExpiring} className={category === name && !filterExpiring ? 'selected' : ''}
           onClick={() => { clearFilter(); setCategory(name); }}>{name}</button>)}
       </div>
       <button className="button" disabled={account.isPending || !!account.error} onClick={() => setEditor({})}><Plus size={19}/>Добавить продукт</button>
     </div>
-    <div className="inventory-summary"><span>{visible.length} из {items.length} партий{search ? ` · «${search}»` : ''}</span>
+    <div className="inventory-summary"><span>{visible.length} из {items.length} партий</span>
+      <label className="stock-search">Поиск по запасам<input type="search" value={stockQuery}
+        onChange={event => {
+          const value = event.target.value;
+          setParams(previous => {
+            const next = new URLSearchParams(previous);
+            if (value) next.set('q', value);
+            else next.delete('q');
+            return next;
+          }, { replace: true });
+        }}/></label>
       <label>Сортировка <select value={sort} onChange={event => setSort(event.target.value)}><option value="expiry">По сроку годности</option><option value="name">По названию</option><option value="added">По дате добавления</option></select></label>
     </div>
+    {ingredientId && !account.error && preset.isPending && <div className="loading" role="status">Загружаем выбранный продукт…</div>}
     {(account.error || fridge.error || remove.error || importGuest.error) && <div className="error" role="alert">
       {messageOf(account.error ?? fridge.error ?? remove.error ?? importGuest.error)}
       {(account.error || fridge.error) && <button className="text-button" onClick={() => account.error ? account.refetch() : fridge.refetch()}>Повторить</button>}
@@ -114,22 +145,25 @@ export default function Fridge() {
           : <button className="button" onClick={() => setEditor({})}>Добавить продукт</button>}
       </div>}
     {items.length > 0 && <Link className="button ghost inventory-recommend" to="/recommendations"><ChefHat size={17}/>Что можно приготовить?</Link>}
-    {editor && <ProductDialog existing={editor.item} onClose={() => setEditor(null)} authenticated={!!session}
+    {editor && <ProductDialog key={editor.item?.id ?? editor.ingredient?.id ?? 'new'} existing={editor.item}
+      initialIngredient={editor.ingredient} lookupError={editor.lookupError} onClose={() => setEditor(null)} authenticated={!!session}
       onGuest={item => store(editor.item ? guest.map(row => row.id === item.id ? item : row) : [...guest, item])}
       onSaved={refreshFridge}/>}
   </>;
 }
 
-function ProductDialog({ existing, authenticated, onGuest, onClose, onSaved }: { existing?: FridgeItem; authenticated: boolean;
+function ProductDialog({ existing, initialIngredient, lookupError, authenticated, onGuest, onClose, onSaved }: {
+  existing?: FridgeItem; initialIngredient?: Ingredient; lookupError?: string; authenticated: boolean;
   onGuest: (item: FridgeItem) => void; onClose: () => void; onSaved: () => Promise<void> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState(existing?.name ?? '');
   const [choice, setChoice] = useState<Ingredient | null>(existing ? { id: existing.ingredientId, name: existing.name, category: existing.category,
-    baseUnit: existing.unit === 'kg' ? 'g' : existing.unit === 'l' ? 'ml' : existing.unit } : null);
+    baseUnit: existing.unit === 'kg' ? 'g' : existing.unit === 'l' ? 'ml' : existing.unit } : initialIngredient ?? null);
   const [quantity, setQuantity] = useState(String(existing?.quantity ?? 1));
-  const [unit, setUnit] = useState<Unit>(existing?.unit ?? 'pcs');
+  const [unit, setUnit] = useState<Unit>(existing?.unit ?? initialIngredient?.baseUnit ?? 'pcs');
   const [expiry, setExpiry] = useState(existing?.expirationDate ?? '');
-  const found = useQuery({ queryKey: ['ingredients', search], queryFn: () => client.ingredients(search), enabled: search.trim().length > 1 && !choice });
+  const found = useQuery({ queryKey: ['ingredients', search], queryFn: ({ signal }) => client.ingredients(search, signal),
+    enabled: search.trim().length > 1 && !choice });
   const options: Unit[] = choice?.baseUnit === 'g' ? ['g', 'kg'] : choice?.baseUnit === 'ml' ? ['ml', 'l'] : ['pcs'];
   useEffect(() => { dialog.current?.showModal(); }, []);
   const save = useMutation({ mutationFn: async () => {
@@ -146,6 +180,7 @@ function ProductDialog({ existing, authenticated, onGuest, onClose, onSaved }: {
     <form className="modal" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       <button type="button" className="icon close" onClick={onClose} aria-label="Закрыть"><X size={21}/></button>
       <h2 id="product-dialog-title">{existing ? 'Изменить продукт' : 'Добавить продукт'}</h2>
+      {lookupError && !choice && <p className="error" role="alert">{lookupError} Выберите продукт в списке.</p>}
       <div className="product-lookup"><label>Продукт<input value={choice?.name ?? search} disabled={!!existing}
         onChange={event => { setChoice(null); setSearch(event.target.value); }} placeholder="Начните вводить название" autoFocus={!existing} required/></label>
         {!choice && search.trim().length > 1 && <div className="product-options">

@@ -1,0 +1,32 @@
+.workspace-search { position: relative; }
+.search-suggestions { position: absolute; z-index: 7; top: calc(100% + 8px); left: 0; width: min(420px, calc(100vw - 32px)); max-height: 390px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 12px 30px #152b1d24; }
+.search-suggestions p { margin: 7px 9px; color: var(--muted); font-size: .86rem; }
+.workspace-search .search-suggestions button { width: 100%; min-height: 47px; height: auto; display: flex; flex: none; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; text-align: left; color: var(--ink); }
+.workspace-search .search-suggestions button:hover, .workspace-search .search-suggestions button.active { background: var(--mint); }
+.search-suggestions strong, .search-suggestions small { display: block; }
+.search-suggestions small { color: var(--muted); font-size: .78rem; }
+
+.search-page { max-width: 1240px; }
+.search-results { display: grid; gap: 25px; }
+.search-section { min-width: 0; }
+.search-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.search-section-title > div { display: flex; align-items: center; gap: 9px; color: var(--green); }
+.search-section-title h2 { margin: 0; color: var(--ink); font-size: 1.35rem; }
+.search-section-title > span { min-width: 28px; padding: 4px 8px; border-radius: 999px; background: #e9f2e9; color: #376147; text-align: center; font-size: .8rem; font-weight: 720; }
+.search-product-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.search-product { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.search-product:hover { border-color: #9dc5a9; background: #fbfef9; }
+.search-product strong, .search-product small { display: block; }
+.search-product strong { overflow-wrap: anywhere; }
+.search-product small { margin-top: 3px; color: var(--muted); font-size: .79rem; }
+.search-product-add { flex: 0 0 auto; color: var(--green); font-size: .79rem; font-weight: 720; }
+.search-empty { min-height: auto; padding: 19px; }
+.search-empty p, .search-no-results { margin: 0; color: var(--muted); }
+.search-all-recipes { display: inline-block; margin-top: 15px; }
+.search-no-results { margin-top: 18px; }
+
+@media (max-width: 480px) {
+  .search-suggestions { width: calc(100vw - 24px); }
+  .search-product-list { grid-template-columns: 1fr; }
+  .search-product-add { display: none; }
+}

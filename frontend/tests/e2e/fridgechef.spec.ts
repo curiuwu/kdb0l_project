@@ -67,6 +67,43 @@ test('новый аккаунт открывает холодильник, по�
   await expect(page.getByRole('heading', { name: 'В избранном пока пусто' })).toBeVisible();
 });
 
+test('глобальный поиск находит лосося и сохраняет его в гостевой холодильник', async ({ page }) => {
+  await page.goto('/');
+
+  const search = page.getByLabel('Поиск продуктов и рецептов', { exact: true });
+  await search.fill('рыба');
+  const suggestions = page.getByRole('listbox', { name: 'Подсказки продуктов', exact: true });
+  await expect(suggestions.getByText('Лосось', { exact: true })).toBeVisible();
+
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/search\?/);
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('рыба');
+
+  const productResults = page.getByRole('region', { name: 'Продукты', exact: true });
+  const salmon = productResults.getByRole('link', { name: /Лосось/ });
+  await expect(salmon).toHaveAttribute('href', /\/fridge\?add=1&ingredientId=.+/);
+  await salmon.click();
+  await expect(page).toHaveURL(/\/fridge(?:\?|$)/);
+
+  const dialog = page.getByRole('dialog', { name: 'Добавить продукт', exact: true });
+  await expect(dialog.getByLabel('Продукт', { exact: true })).toHaveValue('Лосось');
+  await expect(dialog.getByRole('combobox', { name: 'Единица измерения', exact: true })).toHaveValue('g');
+  await dialog.getByLabel('Количество', { exact: true }).fill('250');
+  await dialog.getByRole('button', { name: 'Сохранить продукт', exact: true }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Лосось', exact: true })).toBeVisible();
+
+  const fridgeSearch = page.getByLabel('Поиск продуктов и рецептов', { exact: true });
+  await fridgeSearch.fill('рыба');
+  const fridgeSuggestions = page.getByRole('listbox', { name: 'Подсказки продуктов', exact: true });
+  await fridgeSuggestions.getByText('Лосось', { exact: true }).click();
+  await expect(page).toHaveURL(/\/fridge(?:\?|$)/);
+  const secondDialog = page.getByRole('dialog', { name: 'Добавить продукт', exact: true });
+  await expect(secondDialog.getByLabel('Продукт', { exact: true })).toHaveValue('Лосось');
+  await expect(secondDialog.getByRole('combobox', { name: 'Единица измерения', exact: true })).toHaveValue('g');
+});
+
 test('завершение приготовления меняет холодильник и отображается в истории', async ({ page }) => {
   await newAccount(page);
   const recipe = await omelette(page);

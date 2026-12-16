@@ -54,7 +54,10 @@ export const client = {
   login: async (data: { email: string; password: string }) => { await state<void>('post', '/auth/login', data); resetCsrf(); },
   register: async (data: { displayName: string; email: string; password: string; confirmPassword: string }) => { await state<void>('post', '/auth/register', data); resetCsrf(); },
   logout: async () => { await state<void>('post', '/auth/logout'); resetCsrf(); },
-  ingredients: (query = '') => api.get<Ingredient[]>('/ingredients/search', { params: { query } }).then(r => r.data),
+  ingredients: (query = '', signal?: AbortSignal) =>
+    api.get<Ingredient[]>('/ingredients/search', { params: { query }, signal }).then(r => r.data),
+  ingredient: (id: string, signal?: AbortSignal) =>
+    api.get<Ingredient>(`/ingredients/${encodeURIComponent(id)}`, { signal }).then(r => r.data),
   allIngredients: () => api.get<Ingredient[]>('/ingredients').then(r => r.data),
   categories: () => api.get<{ id: string; name: string; slug: string }[]>('/recipe-categories').then(r => r.data),
   fridge: () => api.get<FridgeItem[]>('/fridge').then(r => r.data),

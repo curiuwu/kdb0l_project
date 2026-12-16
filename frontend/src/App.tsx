@@ -16,6 +16,7 @@ const FavoritesPage = lazy(() => import('./FeaturePages').then(module => ({ defa
 const HistoryPage = lazy(() => import('./FeaturePages').then(module => ({ default: module.HistoryPage })));
 const AdminPage = lazy(() => import('./AdminPage'));
 const ProfilePage = lazy(() => import('./ProfilePage'));
+const SearchPage = lazy(() => import('./SearchPage'));
 
 const emailSchema = z.email('Проверьте адрес электронной почты.');
 const registerSchema = z.object({
@@ -84,6 +85,7 @@ export function App() {
     <Route path="/" element={<Home/>}/>
     <Route path="/fridge" element={<WorkspacePage><Fridge/></WorkspacePage>}/>
     <Route path="/recommendations" element={<WorkspacePage><Recommendations/></WorkspacePage>}/>
+    <Route path="/search" element={<WorkspacePage><SearchPage/></WorkspacePage>}/>
     <Route path="/recipes" element={<WorkspacePage><Recipes/></WorkspacePage>}/>
     <Route path="/recipes/:id" element={<WorkspacePage><RecipePage/></WorkspacePage>}/>
     <Route path="/shopping-list" element={<WorkspacePage><Private><ShoppingPage/></Private></WorkspacePage>}/>
